@@ -3,11 +3,13 @@ const cors = require('cors');
 require('dotenv').config();
 
 // Import Routes
-const authRoutes = require('./routes/auth.routes');
-const productRoutes = require('./routes/product.routes');
-const orderRoutes = require('./routes/order.routes');
+const authRoutes        = require('./routes/auth.routes');
+const productRoutes     = require('./routes/product.routes');
+const orderRoutes       = require('./routes/order.routes');
 const notificationRoutes = require('./routes/notification.routes');
-const tailoringRoutes = require('./routes/tailoring.routes');
+const tailoringRoutes   = require('./routes/tailoring.routes');
+const addressRoutes     = require('./routes/address.routes');
+const settingsRoutes    = require('./routes/settings.routes');
 
 const path = require('path');
 const fs = require('fs');
@@ -31,11 +33,13 @@ app.use('/uploads', (req, res, next) => {
 });
 
 // Route Mounts
-app.use('/api/auth', authRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/orders', orderRoutes);
+app.use('/api/auth',          authRoutes);
+app.use('/api/products',      productRoutes);
+app.use('/api/orders',        orderRoutes);
 app.use('/api/notifications', notificationRoutes);
-app.use('/api/tailoring', tailoringRoutes);
+app.use('/api/tailoring',     tailoringRoutes);
+app.use('/api/addresses',     addressRoutes);
+app.use('/api/settings',      settingsRoutes);
 
 // Root Endpoint (Health check & welcome)
 app.get('/', (req, res) => {

@@ -11,5 +11,6 @@ router.put('/:id/cancel', authenticateToken, orderController.cancelOrder);
 // Admin order routes
 router.get('/admin', authenticateToken, authorizeAdmin, orderController.getAllOrders);
 router.put('/admin/:id', authenticateToken, authorizeAdmin, orderController.updateOrderStatus);
+router.post('/admin/:id/send-email', authenticateToken, authorizeAdmin, orderController.sendOrderStatusEmailManual);
 
 module.exports = router;

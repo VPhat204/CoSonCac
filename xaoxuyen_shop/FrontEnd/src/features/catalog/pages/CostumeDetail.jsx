@@ -162,11 +162,11 @@ export default function CostumeDetail() {
             </div>
 
             <div className="space-y-4">
-              <p className="font-body-lg text-body-lg text-on-surface-variant italic">
+              <p className="font-body-lg text-body-lg text-on-surface-variant italic break-words whitespace-pre-wrap">
                 {product.description || "Tác phẩm phục dựng nguyên bản hào khí văn hóa nghệ thuật truyền thống Việt Nam."}
               </p>
               {product.full_description && (
-                <p className="font-body-md text-body-md text-on-surface">
+                <p className="font-body-md text-body-md text-on-surface break-words whitespace-pre-wrap">
                   {product.full_description}
                 </p>
               )}
@@ -270,7 +270,7 @@ export default function CostumeDetail() {
                   TAY NGHỀ THỦ CÔNG
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
-                <div className="pt-4 font-body-md text-on-surface-variant space-y-2">
+                <div className="pt-4 font-body-md text-on-surface-variant space-y-2 break-words whitespace-pre-wrap">
                   <p>{product.craftsmanship || "Các nghệ nhân lành nghề dành nhiều trăm giờ thêu tay tỉ mỉ từng chi tiết hoa văn cổ phong, sử dụng sợi chỉ vàng mạ đồng quý giá."}</p>
                 </div>
               </details>
@@ -280,7 +280,7 @@ export default function CostumeDetail() {
                   CHẤT LIỆU &amp; BẢO QUẢN
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
-                <div className="pt-4 font-body-md text-on-surface-variant space-y-2">
+                <div className="pt-4 font-body-md text-on-surface-variant space-y-2 break-words whitespace-pre-wrap">
                   <p><strong>Chất liệu chính:</strong> {product.material || "Vải gấm cao cấp kết hợp lụa tơ tằm cổ."}</p>
                   <p><strong>Bảo quản:</strong> {product.care || "Chỉ giặt khô chuyên nghiệp. Bảo quản trong điều kiện độ ẩm ổn định, tránh ánh sáng trực tiếp để giữ màu thêu sắc sảo."}</p>
                 </div>
@@ -291,7 +291,7 @@ export default function CostumeDetail() {
                   VAI DIỄN &amp; PHÙ HỢP
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
-                <div className="pt-4 font-body-md text-on-surface-variant space-y-2">
+                <div className="pt-4 font-body-md text-on-surface-variant space-y-2 break-words whitespace-pre-wrap">
                   <p>{product.role_info || "Thích hợp cho các vai đào kép chính diện, võ tướng oai nghiêm hoặc thần tiên cổ trang trên sân khấu truyền thống Tuồng, Chèo, Cải Lương."}</p>
                 </div>
               </details>
@@ -310,7 +310,7 @@ export default function CostumeDetail() {
                           <span className="font-bold text-xs">{rev.user_name || 'Khách ẩn danh'}</span>
                           {renderStars(rev.rating)}
                         </div>
-                        {rev.comment && <p className="text-xs text-on-surface-variant italic">"{rev.comment}"</p>}
+                        {rev.comment && <p className="text-xs text-on-surface-variant italic break-words whitespace-pre-wrap">"{rev.comment}"</p>}
                         <span className="text-[9px] text-on-surface-variant/50 block mt-1">
                           {new Date(rev.created_at).toLocaleDateString('vi-VN')}
                         </span>

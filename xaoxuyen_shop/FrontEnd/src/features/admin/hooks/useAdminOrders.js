@@ -61,6 +61,16 @@ export function useAdminOrders() {
     }
   };
 
+  const sendOrderEmailNotification = async (orderId) => {
+    try {
+      await adminService.sendOrderEmail(orderId);
+      message.success('Đã gửi email thông báo trạng thái đơn hàng tới khách hàng!');
+    } catch (err) {
+      console.error('Không thể gửi email thông báo đơn hàng:', err.message);
+      message.error('Gửi email thông báo thất bại: ' + err.message);
+    }
+  };
+
   return {
     orders,
     selectedOrder,
@@ -71,6 +81,7 @@ export function useAdminOrders() {
     filter,
     setFilter,
     loadOrders,
-    updateStatus
+    updateStatus,
+    sendOrderEmailNotification
   };
 }

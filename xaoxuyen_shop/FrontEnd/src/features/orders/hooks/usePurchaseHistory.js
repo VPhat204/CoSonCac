@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useOrders } from '../context/OrdersContext';
 import message from '../../../utils/message';
 
 export function usePurchaseHistory() {
-  const { orders, loading, cancelOrder } = useOrders();
+  const { orders, loading, cancelOrder, fetchOrders } = useOrders();
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
   const [activeTab, setActiveTab] = useState('pending');
 
   // Modal states

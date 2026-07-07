@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAdminUsers } from '../hooks/useAdminUsers';
+import { exportUsersToExcel } from '../utils/exportUsersExcel';
 
 export default function UserManagement() {
   const {
@@ -15,7 +16,6 @@ export default function UserManagement() {
     isModalOpen,
     setIsModalOpen,
     modalMode,
-    selectedUser,
     activeDropdown,
     setActiveDropdown,
     formData,
@@ -27,6 +27,22 @@ export default function UserManagement() {
     toggleStatus,
     promoteUser
   } = useAdminUsers();
+
+  // Advanced filter state
+  const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [joinDateFrom, setJoinDateFrom] = useState('');
+  const [joinDateTo, setJoinDateTo] = useState('');
+  const [minOrders, setMinOrders] = useState('');
+  const [maxOrders, setMaxOrders] = useState('');
+
+  const resetAdvancedFilter = () => {
+    setSearchText('');
+    setJoinDateFrom('');
+    setJoinDateTo('');
+    setMinOrders('');
+    setMaxOrders('');
+  };
 
   const getStatusColor = (status) => {
     if (status === 'Hoạt động') return 'bg-green-700';
@@ -47,7 +63,21 @@ export default function UserManagement() {
       (statusFilter === 'Đang hoạt động' && u.status === 'Hoạt động') ||
       (statusFilter === 'Chờ duyệt' && u.status === 'Chờ duyệt') ||
       (statusFilter === 'Tạm khóa' && u.status === 'Bị khóa');
-    return matchesRole && matchesStatus;
+
+    // Advanced filters
+    const matchesSearch = !searchText ||
+      u.name?.toLowerCase().includes(searchText.toLowerCase()) ||
+      u.email?.toLowerCase().includes(searchText.toLowerCase());
+
+    const userJoinDate = u.joinDate ? new Date(u.joinDate.split('/').reverse().join('-')) : null;
+    const matchesDateFrom = !joinDateFrom || (userJoinDate && userJoinDate >= new Date(joinDateFrom));
+    const matchesDateTo   = !joinDateTo   || (userJoinDate && userJoinDate <= new Date(joinDateTo));
+
+    const orders = Number(u.orders) || 0;
+    const matchesMinOrders = minOrders === '' || orders >= Number(minOrders);
+    const matchesMaxOrders = maxOrders === '' || orders <= Number(maxOrders);
+
+    return matchesRole && matchesStatus && matchesSearch && matchesDateFrom && matchesDateTo && matchesMinOrders && matchesMaxOrders;
   });
 
   const totalItems = filteredUsers.length;
@@ -60,6 +90,10 @@ export default function UserManagement() {
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
   }
+
+  const handleExportExcel = async () => {
+    await exportUsersToExcel(filteredUsers);
+  };
 
   return (
     <div className="min-h-screen bg-background text-on-surface font-body-md">
@@ -155,16 +189,112 @@ export default function UserManagement() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className="border border-outline px-4 py-2 font-label-md hover:bg-surface-container-highest transition-all flex items-center gap-2">
+            <button
+              onClick={handleExportExcel}
+              className="border border-primary text-primary px-4 py-2 font-label-md hover:bg-primary hover:text-white transition-all flex items-center gap-2 active:scale-95 duration-150"
+            >
               <span className="material-symbols-outlined text-[18px]">download</span>
-              Xuất Dữ Liệu
+              Xuất Dữ Liệu ({filteredUsers.length})
             </button>
-            <button className="border border-outline px-4 py-2 font-label-md hover:bg-surface-container-highest transition-all flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px]">filter_list</span>
+            <button
+              onClick={() => setShowAdvancedFilter(prev => !prev)}
+              className={`border px-4 py-2 font-label-md transition-all flex items-center gap-2 active:scale-95 duration-150 ${
+                showAdvancedFilter
+                  ? 'bg-on-background text-secondary-fixed border-on-background'
+                  : 'border-outline hover:bg-surface-container-highest'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]">tune</span>
               Lọc Nâng Cao
+              {(searchText || joinDateFrom || joinDateTo || minOrders !== '' || maxOrders !== '') && (
+                <span className="w-2 h-2 rounded-full bg-primary inline-block"></span>
+              )}
             </button>
           </div>
         </div>
+
+        {/* Advanced Filter Panel */}
+        {showAdvancedFilter && (
+          <div className="mb-6 bg-surface-container-low border border-outline p-6 space-y-5 animate-fadeIn">
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="font-label-md uppercase tracking-widest text-on-surface-variant text-[11px]">Bộ lọc nâng cao</h4>
+              <button
+                onClick={resetAdvancedFilter}
+                className="text-[11px] font-bold text-primary underline hover:text-on-background transition-colors"
+              >
+                Xóa tất cả
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {/* Search by name/email */}
+              <div className="flex flex-col gap-1 lg:col-span-2">
+                <label className="text-[10px] font-bold uppercase text-on-surface-variant">Tìm kiếm (tên / email)</label>
+                <div className="relative">
+                  <span className="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant">search</span>
+                  <input
+                    type="text"
+                    placeholder="Nhập tên hoặc email..."
+                    value={searchText}
+                    onChange={e => setSearchText(e.target.value)}
+                    className="w-full bg-transparent border-b border-outline focus:border-primary focus:ring-0 pl-7 pr-2 py-1.5 text-sm font-body-md"
+                  />
+                </div>
+              </div>
+
+              {/* Min orders */}
+              <div className="flex flex-col gap-1">
+                <label className="text-[10px] font-bold uppercase text-on-surface-variant">Đơn hàng tối thiểu</label>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="0"
+                  value={minOrders}
+                  onChange={e => setMinOrders(e.target.value)}
+                  className="bg-transparent border-b border-outline focus:border-primary focus:ring-0 px-0 py-1.5 text-sm font-body-md"
+                />
+              </div>
+
+              {/* Max orders */}
+              <div className="flex flex-col gap-1">
+                <label className="text-[10px] font-bold uppercase text-on-surface-variant">Đơn hàng tối đa</label>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Không giới hạn"
+                  value={maxOrders}
+                  onChange={e => setMaxOrders(e.target.value)}
+                  className="bg-transparent border-b border-outline focus:border-primary focus:ring-0 px-0 py-1.5 text-sm font-body-md"
+                />
+              </div>
+
+              {/* Join date from */}
+              <div className="flex flex-col gap-1">
+                <label className="text-[10px] font-bold uppercase text-on-surface-variant">Ngày tham gia từ</label>
+                <input
+                  type="date"
+                  value={joinDateFrom}
+                  onChange={e => setJoinDateFrom(e.target.value)}
+                  className="bg-transparent border-b border-outline focus:border-primary focus:ring-0 px-0 py-1.5 text-sm font-body-md"
+                />
+              </div>
+
+              {/* Join date to */}
+              <div className="flex flex-col gap-1">
+                <label className="text-[10px] font-bold uppercase text-on-surface-variant">Ngày tham gia đến</label>
+                <input
+                  type="date"
+                  value={joinDateTo}
+                  onChange={e => setJoinDateTo(e.target.value)}
+                  className="bg-transparent border-b border-outline focus:border-primary focus:ring-0 px-0 py-1.5 text-sm font-body-md"
+                />
+              </div>
+            </div>
+
+            <p className="text-[11px] text-on-surface-variant italic">
+              Tìm thấy <strong>{filteredUsers.length}</strong> người dùng phù hợp với bộ lọc hiện tại.
+            </p>
+          </div>
+        )}
 
         {/* Data Table */}
         <div className="overflow-x-auto border border-on-background">

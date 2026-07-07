@@ -16,6 +16,8 @@ export default function AddressInfo() {
     setFormProvince,
     formAddress,
     setFormAddress,
+    formLabel,
+    setFormLabel,
     formIsDefault,
     setFormIsDefault,
     openAddModal,
@@ -79,8 +81,17 @@ export default function AddressInfo() {
                       <div className="flex items-center gap-3 flex-wrap">
                         <span className="font-headline-md text-headline-md text-on-surface">{address.name}</span>
                         {address.isDefault && (
-                          <span className="bg-secondary-container text-on-secondary-container px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                          <span className="bg-[#840f16]/10 text-[#840f16] border border-[#840f16]/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                             Mặc định
+                          </span>
+                        )}
+                        {address.label && (
+                          <span className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                            address.label === 'home' ? 'bg-[#735c00]/10 text-[#735c00] border border-[#735c00]/30' : 
+                            address.label === 'office' ? 'bg-blue-700/10 text-blue-800 border border-blue-700/30' : 
+                            'bg-gray-700/10 text-gray-800 border border-gray-700/30'
+                          }`}>
+                            {address.label === 'home' ? 'Nhà riêng' : address.label === 'office' ? 'Văn phòng' : 'Khác'}
                           </span>
                         )}
                       </div>
@@ -207,6 +218,30 @@ export default function AddressInfo() {
                   />
                 </div>
 
+                <div className="space-y-2">
+                  <label className="font-label-md text-[12px] text-on-surface-variant uppercase tracking-widest block mb-1">Loại địa chỉ</label>
+                  <div className="flex gap-6">
+                    {[
+                      { value: 'home', label: 'Nhà riêng', icon: 'home' },
+                      { value: 'office', label: 'Văn phòng', icon: 'corporate_fare' },
+                      { value: 'other', label: 'Khác', icon: 'more_horiz' }
+                    ].map((option) => (
+                      <label key={option.value} className="flex items-center gap-2 cursor-pointer font-body-md text-on-background group">
+                        <input 
+                          type="radio" 
+                          name="label" 
+                          value={option.value} 
+                          checked={formLabel === option.value} 
+                          onChange={() => setFormLabel(option.value)}
+                          className="form-radio text-primary border-on-background focus:ring-0 bg-transparent"
+                        />
+                        <span className="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors">{option.icon}</span>
+                        <span className="text-sm font-label-md">{option.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-3 py-2">
                   <input 
                     className="w-4 h-4 text-primary border-on-background focus:ring-0 rounded-none bg-transparent" 
@@ -214,6 +249,7 @@ export default function AddressInfo() {
                     type="checkbox"
                     checked={formIsDefault}
                     onChange={(e) => setFormIsDefault(e.target.checked)}
+                    disabled={editingAddress?.isDefault} // Cannot disable default from here
                   />
                   <label className="font-body-md text-body-md text-on-background cursor-pointer" htmlFor="set-default">
                     Đặt làm địa chỉ mặc định

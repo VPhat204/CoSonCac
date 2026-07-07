@@ -4,6 +4,7 @@ import { useCart } from '../hooks/useCart';
 
 export default function Cart() {
   const navigate = useNavigate();
+  const [showAddressSelector, setShowAddressSelector] = React.useState(false);
   const {
     cartItems,
     isCheckoutOpen,
@@ -26,7 +27,10 @@ export default function Cart() {
     subtotal,
     shipping,
     total,
-    handlePlaceOrder
+    handlePlaceOrder,
+    addresses,
+    selectedAddressId,
+    handleAddressChange
   } = useCart();
 
   const getImageUrl = (url) => {
@@ -56,52 +60,176 @@ export default function Cart() {
 
             <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
               <form onSubmit={handlePlaceOrder} className="space-y-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="checkout-name">
-                      Họ và tên
-                    </label>
-                    <input
-                      required
-                      id="checkout-name"
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Nguyễn Văn An"
-                      className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
-                    />
-                  </div>
+                {/* Address Selection Section */}
+                {addresses && addresses.length > 0 ? (
+                  <div className="space-y-3 pb-4 border-b border-white/10">
+                    <div className="flex justify-between items-center">
+                      <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant">
+                        Địa chỉ giao nhận
+                      </label>
+                      <button 
+                        type="button" 
+                        onClick={() => setShowAddressSelector(!showAddressSelector)}
+                        className="text-primary hover:underline text-xs font-semibold flex items-center gap-1 transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">
+                          {showAddressSelector ? 'close' : 'edit_location_alt'}
+                        </span>
+                        {showAddressSelector ? 'Đóng' : 'Thay đổi'}
+                      </button>
+                    </div>
 
-                  <div className="space-y-2">
-                    <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="checkout-phone">
-                      Số điện thoại
-                    </label>
-                    <input
-                      required
-                      id="checkout-phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="0901 234 567"
-                      className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
-                    />
-                  </div>
-                </div>
+                    {/* Display Current Selected Address Summary */}
+                    {selectedAddressId !== 'new' ? (
+                      (() => {
+                        const activeAddr = addresses.find(a => a.id === selectedAddressId) || addresses.find(a => a.isDefault) || addresses[0];
+                        return (
+                          <div className="p-4 border border-white/10 bg-surface/50 rounded-2xl space-y-1.5 text-left">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold text-sm text-on-surface">{activeAddr.name}</span>
+                              <span className="text-xs text-on-surface-variant font-body-md">| {activeAddr.phone}</span>
+                              {activeAddr.isDefault && (
+                                <span className="bg-[#840f16]/30 text-primary border border-primary/40 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded">
+                                  Mặc định
+                                </span>
+                              )}
+                              {activeAddr.label && (
+                                <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded ${
+                                  activeAddr.label === 'home' ? 'bg-[#735c00]/20 text-[#ffe088] border border-[#735c00]/30' : 
+                                  activeAddr.label === 'office' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 
+                                  'bg-gray-500/20 text-gray-300 border border-gray-500/30'
+                                }`}>
+                                  {activeAddr.label === 'home' ? 'Nhà riêng' : activeAddr.label === 'office' ? 'Văn phòng' : 'Khác'}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-on-surface-variant flex items-start gap-1 font-body-md leading-relaxed">
+                              <span className="material-symbols-outlined text-[14px] mt-0.5">location_on</span>
+                              {activeAddr.address}
+                            </p>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <div className="p-4 border border-secondary/20 bg-secondary/5 rounded-2xl text-xs text-secondary italic font-body-md text-left">
+                        Nhập thủ công địa chỉ giao nhận phục trang bên dưới.
+                      </div>
+                    )}
 
-                <div className="space-y-2">
-                  <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="checkout-address">
-                    Địa chỉ giao hàng
-                  </label>
-                  <input
-                    required
-                    id="checkout-address"
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Số 12, đường Trần Hưng Đạo, Hà Nội"
-                    className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
-                  />
-                </div>
+                    {/* Selector Dropdown / Selection List */}
+                    {showAddressSelector && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-white/5 animate-slide-in">
+                        {addresses.map((addr) => (
+                          <div 
+                            key={addr.id}
+                            type="button"
+                            onClick={() => {
+                              handleAddressChange(addr.id);
+                              setShowAddressSelector(false);
+                            }}
+                            className={`cursor-pointer border p-4 rounded-2xl transition-all duration-300 text-left relative ${
+                              selectedAddressId === addr.id
+                                ? 'border-primary bg-surface/90 shadow-[0_0_15px_rgba(34,211,238,0.15)]'
+                                : 'border-white/10 bg-surface/40 hover:border-primary/50'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 flex-wrap mb-2">
+                              <span className="font-bold text-sm text-on-surface">{addr.name}</span>
+                              {addr.isDefault && (
+                                <span className="bg-[#840f16]/30 text-primary border border-primary/40 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded">
+                                  Mặc định
+                                </span>
+                              )}
+                              {addr.label && (
+                                <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded ${
+                                  addr.label === 'home' ? 'bg-[#735c00]/20 text-[#ffe088] border border-[#735c00]/30' : 
+                                  addr.label === 'office' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 
+                                  'bg-gray-500/20 text-gray-300 border border-gray-500/30'
+                                }`}>
+                                  {addr.label === 'home' ? 'Nhà riêng' : addr.label === 'office' ? 'Văn phòng' : 'Khác'}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-on-surface-variant mb-1 flex items-center gap-1 font-body-md">
+                              <span className="material-symbols-outlined text-[14px]">phone</span>
+                              {addr.phone}
+                            </p>
+                            <p className="text-xs text-on-surface-variant flex items-start gap-1 font-body-md line-clamp-2 leading-relaxed">
+                              <span className="material-symbols-outlined text-[14px] mt-0.5">location_on</span>
+                              {addr.address}
+                            </p>
+                          </div>
+                        ))}
+                        <div 
+                          onClick={() => {
+                            handleAddressChange('new');
+                            setShowAddressSelector(false);
+                          }}
+                          className={`cursor-pointer border p-4 rounded-2xl flex flex-col justify-center items-center gap-2 transition-all duration-300 min-h-[110px] ${
+                            selectedAddressId === 'new'
+                              ? 'border-primary bg-surface/90 shadow-[0_0_15px_rgba(34,211,238,0.15)]'
+                              : 'border-white/10 bg-surface/40 hover:border-primary/50'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-2xl text-on-surface-variant">add_location</span>
+                          <span className="font-bold text-xs text-on-surface uppercase tracking-wider">Nhập địa chỉ mới</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+
+                {/* Manual inputs only if guest OR 'new' */}
+                {(!addresses || addresses.length === 0 || selectedAddressId === 'new') && (
+                  <div className="space-y-4 animate-slide-in">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2 text-left">
+                        <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="checkout-name">
+                          Họ và tên
+                        </label>
+                        <input
+                          required
+                          id="checkout-name"
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Nguyễn Văn An"
+                          className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
+                        />
+                      </div>
+
+                      <div className="space-y-2 text-left">
+                        <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="checkout-phone">
+                          Số điện thoại
+                        </label>
+                        <input
+                          required
+                          id="checkout-phone"
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="0901 234 567"
+                          className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 text-left">
+                      <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="checkout-address">
+                        Địa chỉ giao hàng
+                      </label>
+                      <input
+                        required
+                        id="checkout-address"
+                        type="text"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        placeholder="Số 12, đường Trần Hưng Đạo, Hà Nội"
+                        className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="checkout-notes">

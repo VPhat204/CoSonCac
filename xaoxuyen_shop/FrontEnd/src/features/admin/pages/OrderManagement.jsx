@@ -13,11 +13,131 @@ export default function OrderManagement() {
     filter,
     setFilter,
     loadOrders,
-    updateStatus
+    updateStatus,
+    sendOrderEmailNotification
   } = useAdminOrders();
 
   const deleteOrder = (orderId) => {
     message.warning("Xóa đơn hàng hiện tại bị vô hiệu hóa vì lý do lưu trữ tài chính.");
+  };
+
+  const handlePrintInvoice = (order) => {
+    if (!order) return;
+    const printWindow = window.open('', '_blank', 'width=800,height=900');
+    if (!printWindow) {
+      message.error("Vui lòng cho phép trình duyệt hiển thị popup để in hóa đơn.");
+      return;
+    }
+
+    const itemsRows = order.items.map((item, idx) => `
+      <tr>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${idx + 1}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; font-weight: bold;">${item.name}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${item.material || 'Lụa cao cấp'}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${item.size || 'N/A'}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${item.quantity}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: right;">${item.price.toLocaleString('vi-VN')}₫</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: right; font-weight: bold;">${(item.price * item.quantity).toLocaleString('vi-VN')}₫</td>
+      </tr>
+    `).join('');
+
+    const invoiceHTML = `
+      <html>
+        <head>
+          <title>Hóa đơn #${order.orderCode}</title>
+          <style>
+            body { font-family: 'Georgia', 'Times New Roman', serif; color: #333; margin: 40px; line-height: 1.5; }
+            .header { text-align: center; border-bottom: 3px double #d4af37; padding-bottom: 20px; margin-bottom: 30px; }
+            .shop-title { font-size: 26px; font-weight: bold; color: #800000; letter-spacing: 2px; }
+            .shop-subtitle { font-size: 14px; font-style: italic; color: #666; margin-top: 5px; }
+            .invoice-title { font-size: 20px; font-weight: bold; margin-top: 20px; text-transform: uppercase; color: #333; }
+            .info-table, .items-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+            .info-table td { padding: 5px 0; font-size: 14px; }
+            .items-table th { background-color: #f7f3e8; border: 1px solid #ddd; padding: 10px; font-size: 13px; text-transform: uppercase; color: #800000; }
+            .total-section { font-size: 16px; font-weight: bold; text-align: right; margin-top: 20px; border-top: 1px solid #ddd; padding-top: 10px; }
+            .total-amount { font-size: 20px; color: #800000; }
+            .footer-notes { text-align: center; font-size: 12px; color: #777; margin-top: 50px; font-style: italic; }
+            .signature-section { display: flex; justify-content: space-between; margin-top: 60px; font-size: 14px; }
+            .signature-box { text-align: center; width: 45%; }
+            @media print {
+              body { margin: 20px; }
+              button { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="shop-title">HỒN VIỆT PHỤC TRANG</div>
+            <div class="shop-subtitle">Cổ Phong Các - Tinh Hoa Di Sản May Đo Truyền Thống</div>
+            <div class="invoice-title">Hóa Đơn Bán Hàng</div>
+            <div style="font-size: 12px; color: #777; margin-top: 5px;">Mã số: #${order.orderCode} | Ngày lập: ${order.date}</div>
+          </div>
+
+          <table class="info-table">
+            <tr>
+              <td style="width: 50%;"><strong>Khách hàng:</strong> ${order.name}</td>
+              <td><strong>Số điện thoại:</strong> ${order.phone}</td>
+            </tr>
+            <tr>
+              <td colspan="2"><strong>Địa chỉ giao nhận:</strong> ${order.address}</td>
+            </tr>
+            <tr>
+              <td><strong>Phương thức thanh toán:</strong> ${order.payment === 'bank' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)'}</td>
+              <td><strong>Trạng thái:</strong> ${order.status === 'completed' ? 'Đã hoàn thành' : 'Đang xử lý'}</td>
+            </tr>
+          </table>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th style="width: 5%;">STT</th>
+                <th>Tên sản phẩm</th>
+                <th style="width: 20%;">Chất liệu</th>
+                <th style="width: 10%;">Cỡ</th>
+                <th style="width: 10%;">SL</th>
+                <th style="width: 15%;">Đơn giá</th>
+                <th style="width: 20%;">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsRows}
+            </tbody>
+          </table>
+
+          <div class="total-section">
+            Tạm tính: ${(order.subtotal || order.total).toLocaleString('vi-VN')}₫<br/>
+            Vận chuyển: 0₫<br/>
+            <div style="margin-top: 5px; font-size: 18px;">Tổng cộng: <span class="total-amount">${order.total.toLocaleString('vi-VN')}₫</span></div>
+          </div>
+
+          <div class="signature-section">
+            <div class="signature-box">
+              <strong>Khách hàng ký nhận</strong><br/>
+              <span style="font-size: 11px; color: #999;">(Ký và ghi rõ họ tên)</span>
+            </div>
+            <div class="signature-box">
+              <strong>Nghệ nhân đại diện</strong><br/>
+              <span style="font-size: 11px; color: #999;">(Ký tên và đóng dấu bản hiệu)</span>
+            </div>
+          </div>
+
+          <div class="footer-notes">
+            Cảm ơn quý khách đã tin tưởng bảo vật văn hóa Việt Nam tại Cổ Phong Các!<br/>
+            Chúc quý khách vạn sự hanh thông, biểu diễn thăng hoa.
+          </div>
+
+          <script>
+            window.onload = function() {
+              window.print();
+              setTimeout(function() { window.close(); }, 500);
+            }
+          </script>
+        </body>
+      </html>
+    `;
+
+    printWindow.document.write(invoiceHTML);
+    printWindow.document.close();
   };
 
   const openModal = (order) => {
@@ -189,7 +309,10 @@ export default function OrderManagement() {
                   >
                     Chi tiết
                   </button>
-                  <button className="px-6 py-2 border border-primary text-primary font-label-md uppercase tracking-wider hover:bg-primary hover:text-white transition-colors active:scale-95 duration-150">
+                  <button 
+                    onClick={() => handlePrintInvoice(order)}
+                    className="px-6 py-2 border border-primary text-primary font-label-md uppercase tracking-wider hover:bg-primary hover:text-white transition-colors active:scale-95 duration-150"
+                  >
                     In hóa đơn
                   </button>
                 </div>
@@ -271,7 +394,9 @@ export default function OrderManagement() {
                         </div>
                         <div className="flex-1">
                           <p className="font-headline-md text-[18px]">{item.name}</p>
-                          <p className="text-sm text-on-surface-variant italic">Chất liệu: {item.material || 'Lụa cao cấp'}</p>
+                          <p className="text-sm text-on-surface-variant italic">
+                            Chất liệu: {item.material || 'Lụa cao cấp'}{item.size && ` | Cỡ: ${item.size}`}
+                          </p>
                           {item.note && <p className="text-sm text-on-surface-variant">Ghi chú: {item.note}</p>}
                         </div>
                         <div className="text-right">
@@ -347,10 +472,16 @@ export default function OrderManagement() {
               </div>
 
               <div className="mt-10 pt-6 border-t border-outline flex flex-wrap justify-end gap-4">
-                <button className="px-8 py-3 border border-primary text-primary font-label-md uppercase tracking-wider hover:bg-primary hover:text-white transition-all flex items-center gap-2">
+                <button 
+                  onClick={() => handlePrintInvoice(selectedOrder)}
+                  className="px-8 py-3 border border-primary text-primary font-label-md uppercase tracking-wider hover:bg-primary hover:text-white transition-all flex items-center gap-2"
+                >
                   <span className="material-symbols-outlined">print</span> In hóa đơn
                 </button>
-                <button className="px-8 py-3 bg-tertiary text-white font-label-md uppercase tracking-wider hover:bg-black transition-all">
+                <button 
+                  onClick={() => sendOrderEmailNotification(selectedOrder.id)}
+                  className="px-8 py-3 bg-tertiary text-white font-label-md uppercase tracking-wider hover:bg-black transition-all"
+                >
                   Gửi mail thông báo
                 </button>
               </div>

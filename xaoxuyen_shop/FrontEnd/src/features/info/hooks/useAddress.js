@@ -3,7 +3,14 @@ import { useInfo } from '../context/InfoContext';
 import message from '../../../utils/message';
 
 export function useAddress() {
-  const { addresses, saveAddresses } = useInfo();
+  const { 
+    addresses, 
+    createAddress, 
+    updateAddress, 
+    deleteAddress: apiDeleteAddress, 
+    setDefaultAddress: apiSetDefaultAddress 
+  } = useInfo();
+  
   const [showModal, setShowModal] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
 
@@ -12,6 +19,7 @@ export function useAddress() {
   const [formPhone, setFormPhone] = useState('');
   const [formProvince, setFormProvince] = useState('');
   const [formAddress, setFormAddress] = useState('');
+  const [formLabel, setFormLabel] = useState('home');
   const [formIsDefault, setFormIsDefault] = useState(false);
 
   const openAddModal = () => {
@@ -20,6 +28,7 @@ export function useAddress() {
     setFormPhone('');
     setFormProvince('');
     setFormAddress('');
+    setFormLabel('home');
     setFormIsDefault(false);
     setShowModal(true);
   };
@@ -30,11 +39,12 @@ export function useAddress() {
     setFormPhone(address.phone);
     setFormProvince(address.province);
     setFormAddress(address.address);
+    setFormLabel(address.label || 'home');
     setFormIsDefault(address.isDefault);
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formName || !formPhone || !formProvince || !formAddress) {
@@ -42,47 +52,47 @@ export function useAddress() {
       return;
     }
 
-    let newAddresses;
-    if (editingAddress) {
-      // Edit existing
-      newAddresses = addresses.map(addr =>
-        addr.id === editingAddress.id
-          ? { ...addr, name: formName, phone: formPhone, province: formProvince, address: formAddress, isDefault: formIsDefault }
-          : { ...addr, isDefault: addr.isDefault && !formIsDefault ? false : addr.isDefault }
-      );
-    } else {
-      // Add new
-      const newAddress = {
-        id: Date.now(),
+    try {
+      const addressData = {
         name: formName,
         phone: formPhone,
         province: formProvince,
         address: formAddress,
+        label: formLabel,
         isDefault: formIsDefault
       };
-      newAddresses = formIsDefault
-        ? addresses.map(addr => ({ ...addr, isDefault: false }))
-        : addresses;
-      newAddresses = [...newAddresses, newAddress];
-    }
 
-    saveAddresses(newAddresses);
-    setShowModal(false);
+      if (editingAddress) {
+        await updateAddress(editingAddress.id, addressData);
+        message.success('Cập nhật địa chỉ thành công!');
+      } else {
+        await createAddress(addressData);
+        message.success('Thêm địa chỉ mới thành công!');
+      }
+      setShowModal(false);
+    } catch (err) {
+      message.error('Lỗi khi lưu địa chỉ: ' + err.message);
+    }
   };
 
-  const deleteAddress = (id) => {
+  const deleteAddress = async (id) => {
     if (window.confirm('Bạn có chắc chắn muốn xóa địa chỉ này?')) {
-      const newAddresses = addresses.filter(addr => addr.id !== id);
-      saveAddresses(newAddresses);
+      try {
+        await apiDeleteAddress(id);
+        message.success('Xóa địa chỉ thành công!');
+      } catch (err) {
+        message.error('Lỗi khi xóa địa chỉ: ' + err.message);
+      }
     }
   };
 
-  const setDefaultAddress = (id) => {
-    const newAddresses = addresses.map(addr => ({
-      ...addr,
-      isDefault: addr.id === id
-    }));
-    saveAddresses(newAddresses);
+  const setDefaultAddress = async (id) => {
+    try {
+      await apiSetDefaultAddress(id);
+      message.success('Đã đặt địa chỉ mặc định!');
+    } catch (err) {
+      message.error('Lỗi khi đặt địa chỉ mặc định: ' + err.message);
+    }
   };
 
   return {
@@ -98,6 +108,8 @@ export function useAddress() {
     setFormProvince,
     formAddress,
     setFormAddress,
+    formLabel,
+    setFormLabel,
     formIsDefault,
     setFormIsDefault,
     openAddModal,

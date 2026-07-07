@@ -38,6 +38,49 @@ async function testConnection() {
       )
     `);
     
+    // Create shipping_addresses table if it does not exist
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS shipping_addresses (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        receiver_name VARCHAR(255) NOT NULL,
+        receiver_phone VARCHAR(20) NOT NULL,
+        province VARCHAR(100) NOT NULL,
+        address_detail TEXT NOT NULL,
+        label ENUM('home', 'office', 'other') NOT NULL DEFAULT 'home',
+        is_default TINYINT(1) NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    
+    // Add size column to order_items if it does not exist
+    try {
+      await connection.query(`
+        ALTER TABLE order_items 
+        ADD COLUMN size VARCHAR(20) NULL
+      `);
+      console.log('Successfully added size column to order_items table.');
+    } catch (err) {
+      if (!err.message.includes('Duplicate column name') && !err.message.includes('already exists')) {
+        console.error('Migration error adding size column:', err.message);
+      }
+    }
+
+    // Add material column to order_items if it does not exist
+    try {
+      await connection.query(`
+        ALTER TABLE order_items 
+        ADD COLUMN material VARCHAR(100) NULL
+      `);
+      console.log('Successfully added material column to order_items table.');
+    } catch (err) {
+      if (!err.message.includes('Duplicate column name') && !err.message.includes('already exists')) {
+        console.error('Migration error adding material column:', err.message);
+      }
+    }
+    
     connection.release();
   } catch (error) {
     console.error('CRITICAL: Failed to connect to MySQL database!');

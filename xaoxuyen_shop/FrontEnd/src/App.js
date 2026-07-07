@@ -29,6 +29,7 @@ import Checkout from './features/checkout/pages/Checkout';
 // Orders & Tailoring
 import PurchaseHistory from './features/orders/pages/PurchaseHistory';
 import CustomTailoring from './features/tailoring/pages/CustomTailoring';
+import Settings from './features/info/pages/Settings';
 
 // Admin Pages
 import AdminDashboard from './features/admin/pages/AdminDashboard';
@@ -46,6 +47,10 @@ import { TailoringProvider } from './features/tailoring/context/TailoringContext
 import { AuthProvider } from './features/auth/context/AuthContext';
 import { CartProvider } from './features/cart/context/CartContext';
 import { CatalogProvider } from './features/catalog/context/CatalogContext';
+import { initAppearance } from './features/info/hooks/useAppearance';
+
+// Áp dụng cài đặt giao diện (theme, cỡ chữ) đã lưu trước khi render
+initAppearance();
 
 function App() {
   return (
@@ -69,18 +74,19 @@ function App() {
                       <Route path="about" element={<AboutUs />} />
                       <Route path="privacy" element={<PrivacyPolicy />} />
                       <Route path="terms" element={<TermsOfService />} />
-                      
+
                       <Route path="costumes" element={<CostumeCategory />} />
                       <Route path="costumes/:id" element={<CostumeDetail />} />
                       <Route path="wishlist" element={<Wishlist />} />
-                      
+
                       <Route path="cart" element={<Cart />} />
                       <Route path="checkout" element={<Checkout />} />
-                      
+
                       <Route path="profile" element={<UserProfile />} />
                       <Route path="orders" element={<PurchaseHistory />} />
                       <Route path="tailoring" element={<CustomTailoring />} />
                       <Route path="address" element={<AddressInfo />} />
+                      <Route path="settings" element={<Settings />} />
                     </Route>
 
                     {/* Admin Routes (Wrapped in sidebar/header AdminLayout) */}

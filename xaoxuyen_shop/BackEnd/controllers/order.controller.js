@@ -32,9 +32,9 @@ exports.createOrder = async (req, res) => {
     // 3. Thêm các chi tiết mặt hàng vào bảng order_items
     for (const item of items) {
       await connection.query(
-        `INSERT INTO order_items (order_id, product_id, product_name, product_image, quantity, price) 
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [orderId, item.productId, item.productName, item.productImage || null, item.quantity, item.price]
+        `INSERT INTO order_items (order_id, product_id, product_name, product_image, quantity, price, size, material) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [orderId, item.productId, item.productName, item.productImage || null, item.quantity, item.price, item.size || null, item.material || null]
       );
 
       // Cập nhật số lượng bán ra của sản phẩm
@@ -132,8 +132,14 @@ exports.updateOrderStatus = async (req, res) => {
   const { orderStatus, paymentStatus } = req.body;
 
   try {
-    // Lấy thông tin đơn hàng trước khi update để gửi notification
-    const [orders] = await db.query('SELECT user_id, order_code FROM orders WHERE id = ?', [id]);
+    // Lấy thông tin đơn hàng trước khi update để gửi notification & email
+    const [orders] = await db.query(
+      `SELECT o.user_id, o.order_code, o.receiver_name, o.receiver_phone, o.receiver_address, o.total_amount, o.payment_method, u.email 
+       FROM orders o 
+       JOIN users u ON o.user_id = u.id 
+       WHERE o.id = ?`, 
+      [id]
+    );
     if (orders.length === 0) {
       return res.status(404).json({ message: 'Không tìm thấy đơn đặt hàng!' });
     }
@@ -169,6 +175,14 @@ exports.updateOrderStatus = async (req, res) => {
           `Đơn hàng mã số ${order.order_code} của bạn ${statusText}. Kính mời quý khách kiểm tra lịch sử.`
         ]
       );
+
+      // Gửi email thông báo trạng thái mới
+      try {
+        const mailer = require('../utils/mailer');
+        await mailer.sendOrderStatusEmail(order.email, order, orderStatus);
+      } catch (mailErr) {
+        console.error('Lỗi khi gửi email cập nhật trạng thái tự động:', mailErr.message);
+      }
     }
 
     res.status(200).json({ message: 'Cập nhật trạng thái đơn hàng thành công!' });
@@ -226,5 +240,32 @@ exports.cancelOrder = async (req, res) => {
   } catch (error) {
     console.error('Lỗi khi hủy đơn hàng:', error);
     res.status(500).json({ message: 'Lỗi máy chủ khi hủy đơn hàng!' });
+  }
+};
+
+// Gửi email thông báo đơn hàng thủ công (Admin)
+exports.sendOrderStatusEmailManual = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [orders] = await db.query(
+      `SELECT o.user_id, o.order_code, o.receiver_name, o.receiver_phone, o.receiver_address, o.total_amount, o.payment_method, o.order_status, u.email 
+       FROM orders o 
+       JOIN users u ON o.user_id = u.id 
+       WHERE o.id = ?`, 
+      [id]
+    );
+    if (orders.length === 0) {
+      return res.status(404).json({ message: 'Không tìm thấy đơn đặt hàng!' });
+    }
+
+    const order = orders[0];
+    const mailer = require('../utils/mailer');
+    await mailer.sendOrderStatusEmail(order.email, order, order.order_status);
+
+    res.status(200).json({ message: 'Gửi email thông báo trạng thái đơn hàng thành công!' });
+  } catch (error) {
+    console.error('Lỗi khi gửi email thủ công:', error);
+    res.status(500).json({ message: 'Lỗi máy chủ khi gửi email thông báo!' });
   }
 };

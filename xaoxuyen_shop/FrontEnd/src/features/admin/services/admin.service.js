@@ -31,6 +31,10 @@ export const adminService = {
     return api.put(`/orders/admin/${orderId}`, { orderStatus });
   },
 
+  async sendOrderEmail(orderId) {
+    return api.post(`/orders/admin/${orderId}/send-email`);
+  },
+
   // Inventory / Products
   async getInventoryItems() {
     return api.get('/products?status=all');

@@ -132,7 +132,9 @@ export default function PurchaseHistory() {
                             </div>
                             <div className="flex-1">
                               <h4 className="font-headline-md text-headline-md text-on-surface text-base">{item.product_name}</h4>
-                              <p className="text-on-surface-variant text-body-md text-sm">Số lượng: {item.quantity}</p>
+                              <p className="text-on-surface-variant text-body-md text-sm">
+                                {item.material && `Chất liệu: ${item.material} | `}{item.size && `Cỡ: ${item.size} | `}Số lượng: {item.quantity}
+                              </p>
                             </div>
                             <span className="font-headline-md text-primary font-bold">{(parseFloat(item.price) * item.quantity).toLocaleString('vi-VN')}₫</span>
                           </div>
@@ -349,7 +351,9 @@ export default function PurchaseHistory() {
                       </div>
                       <div className="flex-1">
                         <h5 className="font-bold text-on-surface">{item.product_name}</h5>
-                        <p className="text-xs text-on-surface-variant mt-0.5">Số lượng: {item.quantity} × {parseFloat(item.price).toLocaleString('vi-VN')}₫</p>
+                        <p className="text-xs text-on-surface-variant mt-0.5">
+                          {item.material && `Chất liệu: ${item.material} | `}{item.size && `Cỡ: ${item.size} | `}Số lượng: {item.quantity} × {parseFloat(item.price).toLocaleString('vi-VN')}₫
+                        </p>
                       </div>
                       <span className="font-bold text-primary">{(parseFloat(item.price) * item.quantity).toLocaleString('vi-VN')}₫</span>
                     </div>

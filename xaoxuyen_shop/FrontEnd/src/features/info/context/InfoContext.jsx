@@ -52,51 +52,56 @@ export function InfoProvider({ children }) {
     return updated;
   };
 
-  // Load addresses from localStorage
-  const loadAddresses = () => {
-    const stored = JSON.parse(localStorage.getItem('addresses') || '[]');
-    if (stored.length === 0) {
-      const mockAddresses = [
-        {
-          id: 1,
-          name: 'Nguyễn Minh Tuấn',
-          phone: '(+84) 901 234 567',
-          address: '45 Tràng Tiền, Phường Tràng Tiền, Quận Hoàn Kiếm, TP. Hà Nội',
-          province: 'Hà Nội',
-          isDefault: true
-        },
-        {
-          id: 2,
-          name: 'Lê Thị Ngọc Mai',
-          phone: '(+84) 988 765 432',
-          address: '120 Lê Lợi, Phường Bến Thành, Quận 1, TP. Hồ Chí Minh',
-          province: 'TP. Hồ Chí Minh',
-          isDefault: false
-        },
-        {
-          id: 3,
-          name: 'Văn phòng Hồn Việt',
-          phone: '(+84) 24 3333 4444',
-          address: 'Tòa nhà Heritage, 15 Đào Duy Từ, Quận Hoàn Kiếm, TP. Hà Nội',
-          province: 'Hà Nội',
-          isDefault: false
-        }
-      ];
-      setAddresses(mockAddresses);
-      localStorage.setItem('addresses', JSON.stringify(mockAddresses));
-    } else {
-      setAddresses(stored);
+  // Fetch addresses from backend API
+  const fetchAddresses = async () => {
+    try {
+      const data = await infoService.getAddresses();
+      setAddresses(data);
+    } catch (err) {
+      console.error('Không thể lấy danh sách địa chỉ:', err.message);
     }
   };
 
-  const saveAddressesState = (newAddresses) => {
-    setAddresses(newAddresses);
-    localStorage.setItem('addresses', JSON.stringify(newAddresses));
+  const createAddress = async (addressData) => {
+    await infoService.createAddress(addressData);
+    await fetchAddresses();
+  };
+
+  const updateAddress = async (id, addressData) => {
+    await infoService.updateAddress(id, addressData);
+    await fetchAddresses();
+  };
+
+  const deleteAddress = async (id) => {
+    await infoService.deleteAddress(id);
+    await fetchAddresses();
+  };
+
+  const setDefaultAddress = async (id) => {
+    await infoService.setDefaultAddress(id);
+    await fetchAddresses();
   };
 
   useEffect(() => {
-    fetchProfile();
-    loadAddresses();
+    const loadData = () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        fetchProfile();
+        fetchAddresses();
+      } else {
+        // Chưa đăng nhập → không cần fetch, reset về null
+        setProfile(null);
+        setAddresses([]);
+        setProfileLoading(false);
+      }
+    };
+
+    // Load ngay khi mount
+    loadData();
+
+    // Lắng nghe sự kiện đăng nhập/đăng xuất để re-fetch
+    window.addEventListener('storage', loadData);
+    return () => window.removeEventListener('storage', loadData);
   }, []);
 
   return (
@@ -107,7 +112,11 @@ export function InfoProvider({ children }) {
       fetchProfile,
       updateProfile,
       addresses,
-      saveAddresses: saveAddressesState,
+      fetchAddresses,
+      createAddress,
+      updateAddress,
+      deleteAddress,
+      setDefaultAddress
     }}>
       {children}
     </InfoContext.Provider>
