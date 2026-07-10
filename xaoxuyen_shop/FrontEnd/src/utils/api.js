@@ -1,4 +1,11 @@
-const API_BASE_URL = 'http://localhost:5000/api';
+export const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
+export const getUploadUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  const domain = API_BASE_URL.replace(/\/api\/?$/, '');
+  return `${domain}/uploads/${url}`;
+};
 
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('token');

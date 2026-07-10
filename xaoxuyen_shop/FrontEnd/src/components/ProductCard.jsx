@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { getUploadUrl } from '../utils/api';
 
 export default function ProductCard({ id, name, image, price, rating, tag, material }) {
   return (
@@ -11,7 +12,7 @@ export default function ProductCard({ id, name, image, price, rating, tag, mater
       <div className="relative h-[220px] sm:h-[240px] md:h-[280px] w-full overflow-hidden border border-on-background bg-surface-container-low flex-shrink-0">
         <img 
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 matte-img" 
-          src={image ? (image.startsWith('http') || image.startsWith('data:') ? image : `http://localhost:5000/uploads/${image}`) : 'https://images.unsplash.com/photo-1590073844006-33379778ae09?q=80&w=300&auto=format&fit=crop'} 
+          src={getUploadUrl(image) || 'https://images.unsplash.com/photo-1590073844006-33379778ae09?q=80&w=300&auto=format&fit=crop'} 
           alt={name}
         />
         {tag && (

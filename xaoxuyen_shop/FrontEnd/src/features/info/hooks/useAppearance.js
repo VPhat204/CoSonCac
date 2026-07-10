@@ -94,13 +94,22 @@ export function initAppearance() {
  */
 export async function loadAppearanceForUser() {
   const uid = getCurrentUserId();
+  const token = localStorage.getItem('token');
 
-  // Bước 1: Apply localStorage ngay (instant, không cần đợi server)
-  const localPrefs = loadLocal(uid);
+  // Lấy cài đặt guest hiện tại (trước khi đăng nhập)
+  const guestPrefs = loadLocal(null);
+
+  // Bước 1: Load local preference cho user mới
+  let localPrefs = loadLocal(uid);
+  
+  // Nếu có sự thay đổi ngôn ngữ từ guest, ưu tiên áp dụng ngôn ngữ này cho user
+  if (guestPrefs.lang && guestPrefs.lang !== 'vi') {
+    localPrefs.lang = guestPrefs.lang;
+    saveLocal(uid, localPrefs);
+  }
+
   _apply(localPrefs, uid);
 
-  // Bước 2: Fetch từ DB (authoritative) rồi override
-  const token = localStorage.getItem('token');
   if (!token || !uid) return;
 
   try {
@@ -108,10 +117,17 @@ export async function loadAppearanceForUser() {
     // Race condition: nếu user đã logout trong lúc fetch → bỏ qua
     if (getCurrentUserId() !== uid) return;
     const prefs = dbToLocal(row);
+    
+    // Nếu guest có lựa chọn ngôn ngữ khác mặc định (vi), ta cập nhật lên DB của user
+    if (guestPrefs.lang && guestPrefs.lang !== 'vi' && prefs.lang !== guestPrefs.lang) {
+      prefs.lang = guestPrefs.lang;
+      await saveSettings(localToDb(prefs)).catch(() => {});
+    }
+
     saveLocal(uid, prefs);
     _apply(prefs, uid);
   } catch {
-    // Fallback: dùng localStorage đã apply ở bước 1
+    // Fallback: dùng và tin tưởng vào local preference
   }
 }
 

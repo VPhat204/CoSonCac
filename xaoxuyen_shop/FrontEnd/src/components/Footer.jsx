@@ -8,7 +8,7 @@ export default function Footer() {
   const t = translations[lang] || translations.vi;
   return (
     <footer className="bg-surface-container-highest border-t border-outline">
-      <div className="max-w-container-max mx-auto px-margin-desktop py-12 grid grid-cols-1 md:grid-cols-4 gap-gutter">
+      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 grid grid-cols-1 md:grid-cols-4 gap-gutter">
         <div className="md:col-span-1">
           <h3 className="font-headline-md text-headline-md text-primary mb-6">Cổ Phong Các</h3>
           <p className="text-on-surface-variant font-body-md mb-6">
@@ -52,7 +52,7 @@ export default function Footer() {
           </form>
         </div>
       </div>
-      <div className="max-w-container-max mx-auto px-margin-desktop py-6 border-t border-outline/30 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-6 border-t border-outline/30 flex flex-col md:flex-row justify-between items-center gap-4">
         <p className="text-on-surface-variant font-label-md text-label-md">© 2026 Cổ Phong Các. Preservation of Vietnamese Heritage.</p>
         <div className="flex gap-8 text-label-md text-on-surface-variant">
           <Link className="hover:underline" to="/terms">{t.footTermsLink}</Link>

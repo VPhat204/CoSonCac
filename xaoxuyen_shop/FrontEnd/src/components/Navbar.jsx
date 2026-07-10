@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import api from '../utils/api';
+import api, { getUploadUrl } from '../utils/api';
 import { useAppearance } from '../features/info/hooks/useAppearance';
 import { translations } from '../utils/translations';
 
 export default function Navbar() {
-  const { lang } = useAppearance();
+  const { lang, setLang } = useAppearance();
   const t = translations[lang] || translations.vi;
 
   const location = useLocation();
@@ -14,6 +14,7 @@ export default function Navbar() {
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -21,6 +22,7 @@ export default function Navbar() {
       navigate(`/costumes?search=${encodeURIComponent(searchQuery.trim())}`);
       setShowSearchDropdown(false);
       setSearchQuery('');
+      setShowMobileMenu(false);
     }
   };
 
@@ -56,6 +58,7 @@ export default function Navbar() {
     window.addEventListener('click', handleCloseDropdown);
     return () => window.removeEventListener('click', handleCloseDropdown);
   }, []);
+
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState([]);
@@ -125,14 +128,12 @@ export default function Navbar() {
     }
 
     if (nextShow && unreadCount > 0) {
-      // Mark all as read
       try {
         const unread = notifications.filter(n => n.is_read === 0);
         for (const item of unread) {
           await api.put(`/notifications/${item.id}/read`);
         }
         setUnreadCount(0);
-        // Refresh local list state
         setNotifications(prev => prev.map(n => ({ ...n, is_read: 1 })));
       } catch (err) {
         console.error('Không thể đánh dấu thông báo đã đọc:', err.message);
@@ -148,10 +149,24 @@ export default function Navbar() {
   };
 
   return (
-    <header className="w-full top-0 sticky z-50 bg-surface border-b border-on-surface-variant/20">
-      <nav className="flex justify-between items-center max-w-container-max mx-auto px-margin-desktop py-unit">
+    <header className="w-full top-0 sticky z-50 bg-surface border-b border-on-surface-variant/20 parchment-texture">
+      <nav className="flex justify-between items-center max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-unit">
+        
+        {/* Left Side: Brand & Desktop Menu Links */}
         <div className="flex items-center gap-12">
-          <Link className="font-headline-lg text-headline-lg text-primary tracking-tighter" to="/">Cổ Phong Các</Link>
+          {/* Hamburger Menu Icon for Mobile & Tablet */}
+          <button
+            onClick={() => setShowMobileMenu(true)}
+            className="md:hidden text-primary hover:text-secondary transition-all flex items-center p-1"
+            aria-label="Open mobile menu"
+          >
+            <span className="material-symbols-outlined text-[28px]">menu</span>
+          </button>
+
+          <Link className="font-headline-lg text-headline-lg text-primary tracking-tighter" to="/">
+            Cổ Phong Các
+          </Link>
+          
           <div className="hidden md:flex items-center gap-8">
             <Link className={getLinkClass('/')} to="/">{t.navHome}</Link>
             <Link className={getLinkClass('/costumes')} to="/costumes">{t.navStore}</Link>
@@ -159,6 +174,8 @@ export default function Navbar() {
             <Link className={getLinkClass('/about')} to="/about">{t.navStory}</Link>
           </div>
         </div>
+
+        {/* Right Side: Search Box & Actions Panel */}
         <div className="flex items-center gap-6">
           <form onSubmit={handleSearchSubmit} className="hidden lg:flex items-center bg-surface-container px-4 py-1.5 border border-outline/30 relative">
             <span className="material-symbols-outlined text-on-surface-variant text-sm mr-2">search</span>
@@ -194,7 +211,7 @@ export default function Navbar() {
                           <div className="w-10 h-10 bg-cover bg-center border border-outline flex-shrink-0">
                             <img 
                               className="w-full h-full object-cover" 
-                              src={costume.main_image ? (costume.main_image.startsWith('http') ? costume.main_image : `http://localhost:5000/uploads/${costume.main_image}`) : 'https://images.unsplash.com/photo-1590073844006-33379778ae09?q=80&w=600&auto=format&fit=crop'} 
+                              src={getUploadUrl(costume.main_image) || 'https://images.unsplash.com/photo-1590073844006-33379778ae09?q=80&w=600&auto=format&fit=crop'} 
                               alt={costume.name} 
                             />
                           </div>
@@ -223,12 +240,13 @@ export default function Navbar() {
               </div>
             )}
           </form>
+
           <div className="flex items-center gap-4 relative">
             {/* Notification Bell Dropdown */}
             <div className="relative">
               <button 
                 onClick={toggleNotifications}
-                className="text-primary hover:text-secondary transition-colors flex items-center relative" 
+                className="text-primary hover:text-secondary transition-colors flex items-center relative p-1" 
                 title={t.tooltipNotifications}
               >
                 <span className="material-symbols-outlined">notifications</span>
@@ -282,7 +300,7 @@ export default function Navbar() {
               )}
             </div>
 
-            <Link className="text-primary hover:text-secondary transition-colors flex items-center relative" to="/cart" title={t.tooltipCart}>
+            <Link className="text-primary hover:text-secondary transition-colors flex items-center relative p-1" to="/cart" title={t.tooltipCart}>
               <span className="material-symbols-outlined">shopping_bag</span>
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-secondary text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-surface">
@@ -290,8 +308,9 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
+
             {isAuthenticated ? (
-              <Link className="flex items-center text-primary hover:text-secondary transition-colors" to="/profile" title={t.tooltipAccount}>
+              <Link className="flex items-center text-primary hover:text-secondary transition-colors p-1" to="/profile" title={t.tooltipAccount}>
                 <span className="material-symbols-outlined">person</span>
               </Link>
             ) : (
@@ -302,6 +321,120 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
+
+      {/* ─── Mobile/Tablet Side Menu Drawer ─── */}
+      {showMobileMenu && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          {/* Backdrop Overlay */}
+          <div
+            onClick={() => setShowMobileMenu(false)}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+          />
+
+          {/* Drawer Panel */}
+          <div className="relative flex w-full max-w-xs flex-col bg-surface parchment-texture border-r border-outline/30 p-6 shadow-2xl transition-all duration-300">
+            <div className="flex items-center justify-between border-b border-outline/20 pb-4 mb-6">
+              <span className="font-headline-lg text-headline-md text-primary tracking-tighter">Cổ Phong Các</span>
+              <button
+                onClick={() => setShowMobileMenu(false)}
+                className="text-on-surface-variant hover:text-primary transition-colors p-1"
+                aria-label="Close menu"
+              >
+                <span className="material-symbols-outlined text-[24px]">close</span>
+              </button>
+            </div>
+
+            {/* Mobile/Tablet Search */}
+            <form onSubmit={handleSearchSubmit} className="flex items-center bg-surface-container px-4 py-2 border border-outline/30 mb-6 relative">
+              <span className="material-symbols-outlined text-on-surface-variant text-sm mr-2">search</span>
+              <input 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="bg-transparent border-none focus:ring-0 text-label-md placeholder:text-on-surface-variant/50 w-full outline-none" 
+                placeholder={t.navSearchPlaceholder} 
+                type="text" 
+              />
+            </form>
+
+            {/* Menu Links */}
+            <div className="flex flex-col gap-4 mb-auto">
+              <Link 
+                className={`py-2 text-[15px] font-bold uppercase tracking-wider border-b border-outline/10 transition-colors ${
+                  location.pathname === '/' ? 'text-primary' : 'text-on-surface hover:text-secondary'
+                }`}
+                to="/"
+                onClick={() => setShowMobileMenu(false)}
+              >
+                {t.navHome}
+              </Link>
+              <Link 
+                className={`py-2 text-[15px] font-bold uppercase tracking-wider border-b border-outline/10 transition-colors ${
+                  location.pathname === '/costumes' ? 'text-primary' : 'text-on-surface hover:text-secondary'
+                }`}
+                to="/costumes"
+                onClick={() => setShowMobileMenu(false)}
+              >
+                {t.navStore}
+              </Link>
+              <Link 
+                className={`py-2 text-[15px] font-bold uppercase tracking-wider border-b border-outline/10 transition-colors ${
+                  location.pathname === '/tailoring' ? 'text-primary' : 'text-on-surface hover:text-secondary'
+                }`}
+                to="/tailoring"
+                onClick={() => setShowMobileMenu(false)}
+              >
+                {t.navTailoring}
+              </Link>
+              <Link 
+                className={`py-2 text-[15px] font-bold uppercase tracking-wider border-b border-outline/10 transition-colors ${
+                  location.pathname === '/about' ? 'text-primary' : 'text-on-surface hover:text-secondary'
+                }`}
+                to="/about"
+                onClick={() => setShowMobileMenu(false)}
+              >
+                {t.navStory}
+              </Link>
+            </div>
+
+            {/* Language Selector in Drawer Footer */}
+            <div className="border-t border-outline/20 pt-6 mt-6">
+              <span className="text-[10px] font-bold uppercase text-on-surface-variant block mb-3">{t.appTitleLanguage || 'Ngôn Ngữ'}</span>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => { setLang('vi'); setShowMobileMenu(false); }}
+                  className={`py-2 text-xs font-bold rounded-lg border transition-all ${
+                    lang === 'vi'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-outline/30 bg-surface-container/50 text-on-surface-variant'
+                  }`}
+                >
+                  VI
+                </button>
+                <button
+                  onClick={() => { setLang('en'); setShowMobileMenu(false); }}
+                  className={`py-2 text-xs font-bold rounded-lg border transition-all ${
+                    lang === 'en'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-outline/30 bg-surface-container/50 text-on-surface-variant'
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  onClick={() => { setLang('zh'); setShowMobileMenu(false); }}
+                  className={`py-2 text-xs font-bold rounded-lg border transition-all ${
+                    lang === 'zh'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-outline/30 bg-surface-container/50 text-on-surface-variant'
+                  }`}
+                >
+                  ZH
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

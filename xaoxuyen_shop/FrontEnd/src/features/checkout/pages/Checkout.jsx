@@ -52,7 +52,7 @@ export default function Checkout() {
         </div>
       )}
 
-      <main className="max-w-container-max mx-auto px-margin-desktop py-12 relative w-full">
+      <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 relative w-full">
         <h1 className="font-display-lg text-primary neon-text-cyan text-4xl mb-8">{t('checkoutTitle')}</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

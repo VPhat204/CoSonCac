@@ -12,7 +12,7 @@ export default function HomePage() {
           <img className="w-full h-full object-cover object-top opacity-90" alt="Tuồng performer in elaborate traditional costume" data-alt="A cinematic, high-detail portrait of a Vietnamese Tuồng opera performer in elaborate traditional costume. The attire features vibrant vermilion silk, intricate gold embroidery with dragon motifs, and a striking black and white face painting style. The lighting is dramatic, high-contrast chiaroscuro, highlighting the metallic gold threads against a soft-focus background of an ancient wooden theatre. The overall aesthetic is artisanal and heritage-focused, with a warm, museum-like quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRJepScfoqVEc814ExNF4qp8yMxhtDKKbhMnnZEJYjf0XwO9bC4ZHYeUkBZbOchQJJAodW7EWockwchx-zRiAXXnY4grgJu62A6R6MorSqNcPszC0iJnEwFN7OAh_5dIsBeAGDRgMQduHcHUWHlJAQ7hjbjNB8R0WDLAJhJpCFJCs05ohGzuhlVzzSUnjNzSyHlbOtS69Y6BaLZ5Uj0EbtfodlCczLXS8v66ckX1atrVZPAxdF8o8x7EfJM1ecoDdZa440sK2gXAGA" />
           <div className="absolute inset-0 bg-gradient-to-r from-surface/80 via-surface/20 to-transparent"></div>
         </div>
-        <div className="relative z-10 h-full max-w-container-max mx-auto px-margin-desktop flex flex-col justify-center items-start">
+        <div className="relative z-10 h-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex flex-col justify-center items-start">
           <div className="max-w-2xl">
             <span className="inline-block text-secondary font-label-md text-label-md tracking-widest uppercase mb-4">
               {t('home.subtitle')}
@@ -43,7 +43,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-24 max-w-container-max mx-auto px-margin-desktop">
+      <section className="py-24 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter items-stretch">
           <div className="md:col-span-7 flex flex-col justify-center">
             <h2 className="font-headline-lg text-headline-lg text-primary mb-8">
@@ -80,7 +80,7 @@ export default function HomePage() {
       </section>
       <MotifDivider icon="center_focus_strong" />
 
-      <section className="py-12 max-w-container-max mx-auto px-margin-desktop">
+      <section className="py-12 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
         <div className="flex justify-between items-end mb-12">
           <div>
             <span className="text-secondary font-label-md text-label-md uppercase tracking-widest mb-2 block">
@@ -147,7 +147,7 @@ export default function HomePage() {
       </section>
 
       <section className="py-24 bg-surface-container-high overflow-hidden">
-        <div className="max-w-container-max mx-auto px-margin-desktop grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
           <div className="relative">
             <div className="border border-primary p-6 relative z-10">
               <img className="w-full aspect-square object-cover" alt="Artisan workbench with silk threads and tools" data-alt="An overhead shot of an artisan's workbench at Cổ Phong Các. Scattered across the aged wood are spools of vibrant silk thread in shades of vermilion, gold, and turquoise, alongside antique scissors, various needles, and a hand-drawn sketch of a traditional costume motif on yellowed paper. The atmosphere is quiet, focused, and deeply rooted in tradition, with warm afternoon sunlight filtering through a window." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBepMXPg35N5poLLtVgq1bPSEuUJxVydAQBlZfrva-mDVNa-WuBffW1q7ihmDaGSN2vh4x7b_S1E-PKO0QOG4U8ZyPiJmP_KoOFfoFhTAFcsj6pVOEQa4rBdlFxkVjzvCVNwXMIv8XM59Vd_5JWVD3SjT0bWpxHs4TjNfGQUIzTYkDbsOX6QHmx5hetZI0SmcQCWeplqV-vGI65hTMDIJO_12sy3-Qzl5NWFSZ7QcsEwWBPmDs4aaVPXiUQhENtdtp4JFbRhNAf-NLO" />

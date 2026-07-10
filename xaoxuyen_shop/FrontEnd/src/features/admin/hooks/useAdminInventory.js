@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminService } from '../services/admin.service';
 import message from '../../../utils/message';
+import { getUploadUrl } from '../../../utils/api';
 
 export function useAdminInventory() {
   const [items, setItems] = useState([]);
@@ -10,7 +11,7 @@ export function useAdminInventory() {
   const [formName, setFormName] = useState('');
   const [formCategory, setFormCategory] = useState('Tuồng');
   const [formMaterial, setFormMaterial] = useState('');
-  const [formStock, setFormStock] = useState('');
+  const [formStock, setFormStock] = useState(0);
   const [formPrice, setFormPrice] = useState('');
   const [formWarning, setFormWarning] = useState(5);
   const [formImageBase64, setFormImageBase64] = useState('');
@@ -37,7 +38,7 @@ export function useAdminInventory() {
         stock: p.total_stock !== undefined ? p.total_stock : 0,
         price: parseFloat(p.price),
         warning: (p.total_stock !== undefined ? p.total_stock : 0) <= 5,
-        image: p.main_image ? (p.main_image.startsWith('http') || p.main_image.startsWith('data:') ? p.main_image : `http://localhost:5000/uploads/${p.main_image}`) : null
+        image: getUploadUrl(p.main_image)
       }));
       setItems(formatted);
     } catch (err) {

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useTranslation } from '../../../hooks/useTranslation';
+import { getUploadUrl } from '../../../utils/api';
 
 export default function Cart() {
   const { t, lang } = useTranslation();
@@ -36,9 +37,7 @@ export default function Cart() {
   } = useCart();
 
   const getImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http') || url.startsWith('data:')) return url;
-    return `http://localhost:5000/uploads/${url}`;
+    return getUploadUrl(url);
   };
 
   return (

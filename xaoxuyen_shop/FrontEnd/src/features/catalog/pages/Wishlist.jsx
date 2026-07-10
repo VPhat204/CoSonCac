@@ -3,15 +3,14 @@ import { Link } from 'react-router-dom';
 import Sidebar from '../../../components/Sidebar';
 import { useWishlist } from '../hooks/useWishlist';
 import { useTranslation } from '../../../hooks/useTranslation';
+import { getUploadUrl } from '../../../utils/api';
 
 export default function Wishlist() {
   const { t } = useTranslation();
   const { wishlist, removeFromWishlist, handleAddToCart } = useWishlist();
 
   const getImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http') || url.startsWith('data:')) return url;
-    return `http://localhost:5000/uploads/${url}`;
+    return getUploadUrl(url);
   };
 
   return (

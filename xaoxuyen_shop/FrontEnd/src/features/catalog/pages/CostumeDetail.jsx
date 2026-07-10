@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCostumeDetail } from '../hooks/useCostumeDetail';
 import { useTranslation } from '../../../hooks/useTranslation';
 import message from '../../../utils/message';
+import { getUploadUrl } from '../../../utils/api';
 
 export default function CostumeDetail() {
   const { t, lang } = useTranslation();
@@ -47,9 +48,7 @@ export default function CostumeDetail() {
   };
 
   const getImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http') || url.startsWith('data:')) return url;
-    return `http://localhost:5000/uploads/${url}`;
+    return getUploadUrl(url);
   };
 
   if (loading) {

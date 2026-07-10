@@ -8,7 +8,7 @@ export default function TermsOfService() {
   return (
     <div className="shop-page-container">
       <nav className="w-full top-0 bg-surface border-b border-on-background sticky z-50">
-        <div className="flex justify-between items-center w-full px-margin-desktop py-4 max-w-container-max mx-auto">
+        <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
           <Link className="font-headline-md text-headline-md text-primary uppercase tracking-widest cursor-pointer active:opacity-70" to="/">
             {t('navBrand') || 'Hồn Việt Phục Trang'}
           </Link>

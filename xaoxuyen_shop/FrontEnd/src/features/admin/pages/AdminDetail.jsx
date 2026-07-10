@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { adminService } from '../services/admin.service';
 import message from '../../../utils/message';
+import { getUploadUrl } from '../../../utils/api';
 
 export default function AdminDetail() {
   const { id } = useParams();
@@ -168,9 +169,7 @@ export default function AdminDetail() {
   };
 
   const getImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http') || url.startsWith('data:')) return url;
-    return `http://localhost:5000/uploads/${url}`;
+    return getUploadUrl(url);
   };
 
   if (loading) {

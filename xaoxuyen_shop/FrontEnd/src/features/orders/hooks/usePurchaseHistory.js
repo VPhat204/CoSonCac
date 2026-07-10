@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useOrders } from '../context/OrdersContext';
 import message from '../../../utils/message';
+import { getUploadUrl } from '../../../utils/api';
 
 export function usePurchaseHistory() {
   const { orders, loading, cancelOrder, fetchOrders } = useOrders();
@@ -106,9 +107,7 @@ export function usePurchaseHistory() {
   };
 
   const getImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http') || url.startsWith('data:')) return url;
-    return `http://localhost:5000/uploads/${url}`;
+    return getUploadUrl(url);
   };
 
   const filteredOrders = orders.filter((order) => {

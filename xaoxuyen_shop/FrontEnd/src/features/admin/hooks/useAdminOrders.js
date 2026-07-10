@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminService } from '../services/admin.service';
 import message from '../../../utils/message';
+import { getUploadUrl } from '../../../utils/api';
 
 export function useAdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -26,7 +27,7 @@ export function useAdminOrders() {
         notes: order.note,
         items: order.items ? order.items.map(item => ({
           name: item.product_name,
-          image: item.product_image ? (item.product_image.startsWith('http') || item.product_image.startsWith('data:') ? item.product_image : `http://localhost:5000/uploads/${item.product_image}`) : null,
+          image: getUploadUrl(item.product_image),
           quantity: item.quantity,
           price: parseFloat(item.price)
         })) : []
