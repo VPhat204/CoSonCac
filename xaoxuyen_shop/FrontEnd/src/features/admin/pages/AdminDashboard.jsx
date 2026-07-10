@@ -72,7 +72,7 @@ export default function AdminDashboard() {
             <h2 className="font-headline-lg text-headline-lg text-on-surface">Chào mừng trở lại, Nghệ nhân Quản trị</h2>
             <p className="font-body-lg text-body-lg text-on-surface-variant mt-2">Dưới đây là tóm tắt hoạt động của Hồn Việt Phục Trang hôm nay.</p>
           </div>
-          <button 
+          <button
             onClick={() => exportDashboardToExcel(stats, orders)}
             className="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 flex items-center space-x-2 transition-transform active:scale-95 duration-150 cursor-pointer hover:bg-primary/90"
           >
@@ -88,11 +88,11 @@ export default function AdminDashboard() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
               <div className="space-y-3">
                 <h3 className="font-headline-md text-headline-md text-primary">Doanh Thu Tổng Thể</h3>
-                
+
                 {/* Time range selection controls */}
                 <div className="flex items-center space-x-2 bg-surface-container border border-outline p-1.5 font-label-md text-xs rounded">
-                  <select 
-                    value={period} 
+                  <select
+                    value={period}
                     onChange={(e) => handlePeriodChange(e.target.value)}
                     className="bg-transparent border-0 focus:ring-0 cursor-pointer text-on-surface uppercase tracking-wider pr-8 py-0.5 text-xs font-bold font-label-md"
                   >
@@ -100,10 +100,10 @@ export default function AdminDashboard() {
                     <option value="month" className="bg-surface text-on-surface">Theo Tháng</option>
                     <option value="year" className="bg-surface text-on-surface">Theo Năm</option>
                   </select>
-                  
+
                   <div className="h-4 w-px bg-outline mx-1"></div>
-                  
-                  <button 
+
+                  <button
                     type="button"
                     onClick={handlePrev}
                     className="p-1 hover:bg-surface-container-high active:scale-95 duration-100 flex items-center justify-center text-primary rounded"
@@ -111,18 +111,17 @@ export default function AdminDashboard() {
                   >
                     <span className="material-symbols-outlined text-sm font-bold">chevron_left</span>
                   </button>
-                  
+
                   <span className="text-on-surface tracking-wider px-2 font-bold select-none text-xs">
                     {stats.dateRangeText || 'Đang tải...'}
                   </span>
-                  
-                  <button 
+
+                  <button
                     type="button"
                     onClick={handleNext}
                     disabled={offset >= 0}
-                    className={`p-1 flex items-center justify-center text-primary duration-100 rounded ${
-                      offset >= 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-surface-container-high active:scale-95'
-                    }`}
+                    className={`p-1 flex items-center justify-center text-primary duration-100 rounded ${offset >= 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-surface-container-high active:scale-95'
+                      }`}
                     title="Kỳ sau"
                   >
                     <span className="material-symbols-outlined text-sm font-bold">chevron_right</span>
@@ -138,8 +137,8 @@ export default function AdminDashboard() {
             {/* Chart */}
             <div className="h-64 flex items-end space-x-4 pb-4">
               {(stats.chartData || []).map((item, index) => (
-                <div 
-                  key={index} 
+                <div
+                  key={index}
                   className="flex-1 bg-surface-container-high relative group cursor-pointer hover:bg-primary/20 transition-colors"
                   style={{ height: `${(item.value / maxValue) * 100}%` }}
                 >

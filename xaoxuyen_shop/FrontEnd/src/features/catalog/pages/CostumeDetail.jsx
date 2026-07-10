@@ -190,8 +190,8 @@ export default function CostumeDetail() {
                     key={size}
                     onClick={() => setSelectedSize(size)}
                     className={`px-4 py-1.5 font-label-md border transition-all ${selectedSize === size
-                        ? 'border-primary bg-primary text-white'
-                        : 'border-outline hover:border-secondary'
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-outline hover:border-secondary'
                       }`}
                   >
                     {size}
@@ -231,8 +231,8 @@ export default function CostumeDetail() {
                   type="button"
                   onClick={handleToggleWishlist}
                   className={`px-6 border font-label-md flex items-center justify-center transition-colors active:scale-95 ${isFavorite
-                      ? 'border-error text-error bg-error/10'
-                      : 'border-outline hover:border-error hover:text-error'
+                    ? 'border-error text-error bg-error/10'
+                    : 'border-outline hover:border-error hover:text-error'
                     }`}
                   title={isFavorite ? t('catalog.btnRemoveWishlist') : t('catalog.btnAddToWishlist')}
                 >

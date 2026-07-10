@@ -116,7 +116,7 @@ function SecurityTab({ onSaved, onError }) {
   const [twoFALoading, setTwoFALoading] = useState(false);
 
   useEffect(() => {
-    securityApi.get2FAStatus().then(setTwoFA).catch(() => {});
+    securityApi.get2FAStatus().then(setTwoFA).catch(() => { });
   }, []);
 
   const handle2FAToggle = async (enabled) => {
@@ -347,9 +347,8 @@ function SecurityTab({ onSaved, onError }) {
             {sessions.map(s => (
               <div
                 key={s.id}
-                className={`flex items-center justify-between p-4 border transition-all ${
-                  s.current ? 'border-primary bg-primary/5' : 'border-outline hover:border-outline/80'
-                }`}
+                className={`flex items-center justify-between p-4 border transition-all ${s.current ? 'border-primary bg-primary/5' : 'border-outline hover:border-outline/80'
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <span className="material-symbols-outlined text-on-surface-variant" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -457,7 +456,7 @@ function NotificationsTab({ onSaved, onError }) {
     const newValue = !settings[key];
     // Optimistic UI update
     setSettings(s => ({ ...s, [key]: newValue }));
-    
+
     try {
       await updateNotificationSetting(key, newValue);
       onSaved(t.toastSaveSuccess);
@@ -470,35 +469,35 @@ function NotificationsTab({ onSaved, onError }) {
   };
 
   const rows = [
-    { 
-      key: 'orderUpdates', 
-      label: lang === 'vi' ? 'Cập nhật đơn hàng' : lang === 'zh' ? '订单状态更新' : 'Order updates', 
-      desc: lang === 'vi' ? 'Thông báo khi trạng thái đơn thay đổi (xác nhận, vận chuyển, hoàn tất).' : lang === 'zh' ? '订单状态变更时接收通知（确认，已发货，已完成）。' : 'Get notified when order status changes (confirmed, shipping, completed).' 
+    {
+      key: 'orderUpdates',
+      label: lang === 'vi' ? 'Cập nhật đơn hàng' : lang === 'zh' ? '订单状态更新' : 'Order updates',
+      desc: lang === 'vi' ? 'Thông báo khi trạng thái đơn thay đổi (xác nhận, vận chuyển, hoàn tất).' : lang === 'zh' ? '订单状态变更时接收通知（确认，已发货，已完成）。' : 'Get notified when order status changes (confirmed, shipping, completed).'
     },
-    { 
-      key: 'promotions', 
-      label: lang === 'vi' ? 'Khuyến mãi & ưu đãi' : lang === 'zh' ? '促销与特惠' : 'Promotions & Offers', 
-      desc: lang === 'vi' ? 'Nhận thông báo về chương trình giảm giá và voucher độc quyền.' : lang === 'zh' ? '获取关于折扣活动和专属优惠券的通知。' : 'Get notified about discounts and exclusive vouchers.' 
+    {
+      key: 'promotions',
+      label: lang === 'vi' ? 'Khuyến mãi & ưu đãi' : lang === 'zh' ? '促销与特惠' : 'Promotions & Offers',
+      desc: lang === 'vi' ? 'Nhận thông báo về chương trình giảm giá và voucher độc quyền.' : lang === 'zh' ? '获取关于折扣活动和专属优惠券的通知。' : 'Get notified about discounts and exclusive vouchers.'
     },
-    { 
-      key: 'newProducts', 
-      label: lang === 'vi' ? 'Sản phẩm mới' : lang === 'zh' ? '新品上市' : 'New Products', 
-      desc: lang === 'vi' ? 'Thông báo khi có trang phục mới được thêm vào bộ sưu tập.' : lang === 'zh' ? '当有新的传统服饰上新时接收通知。' : 'Get notified when new costumes are added to the collection.' 
+    {
+      key: 'newProducts',
+      label: lang === 'vi' ? 'Sản phẩm mới' : lang === 'zh' ? '新品上市' : 'New Products',
+      desc: lang === 'vi' ? 'Thông báo khi có trang phục mới được thêm vào bộ sưu tập.' : lang === 'zh' ? '当有新的传统服饰上新时接收通知。' : 'Get notified when new costumes are added to the collection.'
     },
-    { 
-      key: 'systemAlerts', 
-      label: lang === 'vi' ? 'Cảnh báo hệ thống' : lang === 'zh' ? '系统安全警告' : 'System Alerts', 
-      desc: lang === 'vi' ? 'Thông báo bảo mật quan trọng, đăng nhập lạ, thay đổi mật khẩu.' : lang === 'zh' ? '重要的安全通知，异常登录提醒，密码重置提示。' : 'Important security notifications, foreign login alerts, password changes.' 
+    {
+      key: 'systemAlerts',
+      label: lang === 'vi' ? 'Cảnh báo hệ thống' : lang === 'zh' ? '系统安全警告' : 'System Alerts',
+      desc: lang === 'vi' ? 'Thông báo bảo mật quan trọng, đăng nhập lạ, thay đổi mật khẩu.' : lang === 'zh' ? '重要的安全通知，异常登录提醒，密码重置提示。' : 'Important security notifications, foreign login alerts, password changes.'
     },
-    { 
-      key: 'emailDigest', 
-      label: lang === 'vi' ? 'Bản tin email hàng tuần' : lang === 'zh' ? '每周邮件摘要' : 'Weekly Email Digest', 
-      desc: lang === 'vi' ? 'Tóm tắt hoạt động và tin tức từ Hồn Việt Phục Trang mỗi tuần.' : lang === 'zh' ? '每周接收关于古风服饰动态和新闻的邮件摘要。' : 'Get a weekly summary of activities and news from Hon Viet Phu Trang.' 
+    {
+      key: 'emailDigest',
+      label: lang === 'vi' ? 'Bản tin email hàng tuần' : lang === 'zh' ? '每周邮件摘要' : 'Weekly Email Digest',
+      desc: lang === 'vi' ? 'Tóm tắt hoạt động và tin tức từ Hồn Việt Phục Trang mỗi tuần.' : lang === 'zh' ? '每周接收关于古风服饰动态和新闻的邮件摘要。' : 'Get a weekly summary of activities and news from Hon Viet Phu Trang.'
     },
-    { 
-      key: 'smsNotif', 
-      label: lang === 'vi' ? 'Thông báo SMS' : lang === 'zh' ? '短信通知' : 'SMS Notifications', 
-      desc: lang === 'vi' ? 'Nhận SMS khi đơn hàng được giao hoặc có sự kiện quan trọng.' : lang === 'zh' ? '订单开始派送或有重大事件时发送短信通知。' : 'Receive SMS when order is out for delivery or during important events.' 
+    {
+      key: 'smsNotif',
+      label: lang === 'vi' ? 'Thông báo SMS' : lang === 'zh' ? '短信通知' : 'SMS Notifications',
+      desc: lang === 'vi' ? 'Nhận SMS khi đơn hàng được giao hoặc có sự kiện quan trọng.' : lang === 'zh' ? '订单开始派送或有重大事件时发送短信通知。' : 'Receive SMS when order is out for delivery or during important events.'
     },
   ];
 
@@ -530,9 +529,9 @@ function AppearanceTab({ onSaved }) {
   const { theme, fontSize, lang, setTheme, setFontSize, setLang } = useAppearance();
 
   const THEMES = [
-    { id: 'light', label: 'Sáng',    bg: '#F7F3E8', border: '#d4af37' },
-    { id: 'dark',  label: 'Tối',     bg: '#1a1a12', border: '#840f16' },
-    { id: 'auto',  label: 'Tự động', bg: 'linear-gradient(135deg,#F7F3E8 50%,#1a1a12 50%)', border: '#888' },
+    { id: 'light', label: 'Sáng', bg: '#F7F3E8', border: '#d4af37' },
+    { id: 'dark', label: 'Tối', bg: '#1a1a12', border: '#840f16' },
+    { id: 'auto', label: 'Tự động', bg: 'linear-gradient(135deg,#F7F3E8 50%,#1a1a12 50%)', border: '#888' },
   ];
 
   return (
@@ -544,9 +543,8 @@ function AppearanceTab({ onSaved }) {
             <button
               key={t.id}
               onClick={() => { setTheme(t.id); onSaved(`Đã chuyển sang chủ đề "${t.label}".`); }}
-              className={`flex flex-col items-center gap-2 p-4 border-2 transition-all ${
-                theme === t.id ? 'border-primary' : 'border-outline'
-              }`}
+              className={`flex flex-col items-center gap-2 p-4 border-2 transition-all ${theme === t.id ? 'border-primary' : 'border-outline'
+                }`}
             >
               <div className="w-16 h-10" style={{ background: t.bg, border: `2px solid ${t.border}` }} />
               <span className="text-[12px] font-label-md">{t.label}</span>
@@ -563,16 +561,15 @@ function AppearanceTab({ onSaved }) {
         <SectionTitle icon="format_size">Cỡ Chữ</SectionTitle>
         <div className="flex gap-3 max-w-sm">
           {[
-            { id: 'small',  label: 'Nhỏ', cls: 'text-[12px]' },
+            { id: 'small', label: 'Nhỏ', cls: 'text-[12px]' },
             { id: 'medium', label: 'Vừa', cls: 'text-[14px]' },
-            { id: 'large',  label: 'Lớn',  cls: 'text-[16px]' },
+            { id: 'large', label: 'Lớn', cls: 'text-[16px]' },
           ].map(f => (
             <button
               key={f.id}
               onClick={() => { setFontSize(f.id); onSaved(`Đã đặt cỡ chữ "${f.label}".`); }}
-              className={`flex-1 py-3 border-2 font-label-md transition-all ${
-                fontSize === f.id ? 'border-primary bg-primary text-white' : 'border-outline hover:bg-surface-container-high'
-              }`}
+              className={`flex-1 py-3 border-2 font-label-md transition-all ${fontSize === f.id ? 'border-primary bg-primary text-white' : 'border-outline hover:bg-surface-container-high'
+                }`}
             >
               <span className={f.cls}>{f.label}</span>
             </button>
@@ -635,7 +632,7 @@ function PrivacyTab({ onSaved, onError }) {
     const newValue = !priv[key];
     // Optimistic UI update
     setPriv(p => ({ ...p, [key]: newValue }));
-    
+
     try {
       await updatePrivacySetting(key, newValue);
       onSaved(t.toastSaveSuccess);
@@ -648,25 +645,25 @@ function PrivacyTab({ onSaved, onError }) {
   };
 
   const rows = [
-    { 
-      key: 'profilePublic', 
-      label: lang === 'vi' ? 'Hồ sơ công khai' : lang === 'zh' ? '公开个人资料' : 'Public Profile', 
-      desc: lang === 'vi' ? 'Cho phép người khác xem thông tin cơ bản của hồ sơ.' : lang === 'zh' ? '允许其他用户查看您的基本公开资料信息。' : 'Allow others to view basic details of your profile.' 
+    {
+      key: 'profilePublic',
+      label: lang === 'vi' ? 'Hồ sơ công khai' : lang === 'zh' ? '公开个人资料' : 'Public Profile',
+      desc: lang === 'vi' ? 'Cho phép người khác xem thông tin cơ bản của hồ sơ.' : lang === 'zh' ? '允许其他用户查看您的基本公开资料信息。' : 'Allow others to view basic details of your profile.'
     },
-    { 
-      key: 'activityLog', 
-      label: lang === 'vi' ? 'Ghi nhật ký hoạt động' : lang === 'zh' ? '记录活动日志' : 'Activity history log', 
-      desc: lang === 'vi' ? 'Lưu lịch sử duyệt sản phẩm và tương tác trên hệ thống.' : lang === 'zh' ? '记录商品浏览历史及系统交互，以优化推荐。' : 'Save product browsing history and system interactions.' 
+    {
+      key: 'activityLog',
+      label: lang === 'vi' ? 'Ghi nhật ký hoạt động' : lang === 'zh' ? '记录活动日志' : 'Activity history log',
+      desc: lang === 'vi' ? 'Lưu lịch sử duyệt sản phẩm và tương tác trên hệ thống.' : lang === 'zh' ? '记录商品浏览历史及系统交互，以优化推荐。' : 'Save product browsing history and system interactions.'
     },
-    { 
-      key: 'dataCollection', 
-      label: lang === 'vi' ? 'Thu thập dữ liệu hành vi' : lang === 'zh' ? '行为数据收集' : 'Behavioral data collection', 
-      desc: lang === 'vi' ? 'Cho phép thu thập dữ liệu để cải thiện trải nghiệm cá nhân hoá.' : lang === 'zh' ? '允许收集匿名数据以改善个性化推荐体验。' : 'Allow data collection to improve personalized suggestions.' 
+    {
+      key: 'dataCollection',
+      label: lang === 'vi' ? 'Thu thập dữ liệu hành vi' : lang === 'zh' ? '行为数据收集' : 'Behavioral data collection',
+      desc: lang === 'vi' ? 'Cho phép thu thập dữ liệu để cải thiện trải nghiệm cá nhân hoá.' : lang === 'zh' ? '允许收集匿名数据以改善个性化推荐体验。' : 'Allow data collection to improve personalized suggestions.'
     },
-    { 
-      key: 'thirdParty', 
-      label: lang === 'vi' ? 'Chia sẻ với bên thứ ba' : lang === 'zh' ? '与第三方共享' : 'Share with third parties', 
-      desc: lang === 'vi' ? 'Chia sẻ dữ liệu ẩn danh với đối tác phân tích dịch vụ.' : lang === 'zh' ? '与分析服务合作伙伴共享匿名加密数据。' : 'Share anonymous data with analysis service partners.' 
+    {
+      key: 'thirdParty',
+      label: lang === 'vi' ? 'Chia sẻ với bên thứ ba' : lang === 'zh' ? '与第三方共享' : 'Share with third parties',
+      desc: lang === 'vi' ? 'Chia sẻ dữ liệu ẩn danh với đối tác phân tích dịch vụ.' : lang === 'zh' ? '与分析服务合作伙伴共享匿名加密数据。' : 'Share anonymous data with analysis service partners.'
     },
   ];
 
@@ -721,7 +718,7 @@ export default function Settings() {
   const [toast, setToast] = useState(null);
 
   const searchParams = new URLSearchParams(location.search);
-  const activeTab    = searchParams.get('tab') || 'security';
+  const activeTab = searchParams.get('tab') || 'security';
 
   const switchTab = (tabId) => navigate(`/settings?tab=${tabId}`, { replace: true });
 
@@ -736,10 +733,10 @@ export default function Settings() {
   };
 
   const TAB_PANELS = {
-    security:      <SecurityTab      onSaved={showToast} onError={showError} />,
+    security: <SecurityTab onSaved={showToast} onError={showError} />,
     notifications: <NotificationsTab onSaved={showToast} onError={showError} />,
-    appearance:    <AppearanceTab    onSaved={showToast} onError={showError} />,
-    privacy:       <PrivacyTab       onSaved={showToast} onError={showError} />,
+    appearance: <AppearanceTab onSaved={showToast} onError={showError} />,
+    privacy: <PrivacyTab onSaved={showToast} onError={showError} />,
   };
 
   const tabs = [
@@ -772,11 +769,10 @@ export default function Settings() {
                 <button
                   key={tab.id}
                   onClick={() => switchTab(tab.id)}
-                  className={`px-5 py-3 font-label-md text-label-md uppercase tracking-wider border-b-2 transition-all whitespace-nowrap flex items-center gap-2 ${
-                    activeTab === tab.id
+                  className={`px-5 py-3 font-label-md text-label-md uppercase tracking-wider border-b-2 transition-all whitespace-nowrap flex items-center gap-2 ${activeTab === tab.id
                       ? 'border-primary text-primary font-bold bg-surface-container-low'
                       : 'border-transparent text-on-surface-variant hover:text-primary hover:border-outline/50'
-                  }`}
+                    }`}
                 >
                   <span
                     className="material-symbols-outlined text-[16px]"
