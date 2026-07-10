@@ -7,7 +7,7 @@ export function usePurchaseHistory() {
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
   const [activeTab, setActiveTab] = useState('pending');
 
   // Modal states

@@ -37,6 +37,27 @@ exports.register = async (req, res) => {
       [fullName, email, hashedPassword, phone || null, userRole, gender || null, dateOfBirth || null, address || null]
     );
 
+    // Gửi email cảnh báo đăng ký mới cho Admin nếu cấu hình được bật
+    if (userRole === 'customer') {
+      try {
+        const [settingsRows] = await db.query(
+          "SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('new_user_email', 'email')"
+        );
+        const newUserEmailEnabled = settingsRows.find(r => r.setting_key === 'new_user_email')?.setting_value === '1';
+        const adminEmail = settingsRows.find(r => r.setting_key === 'email')?.setting_value || 'lienhe@cophongcac.vn';
+
+        if (newUserEmailEnabled) {
+          await mailer.sendNewUserAdminEmail(adminEmail, {
+            full_name: fullName,
+            email: email,
+            phone: phone
+          });
+        }
+      } catch (err) {
+        console.error('Lỗi khi gửi email thông báo đăng ký mới cho Admin:', err.message);
+      }
+    }
+
     res.status(201).json({
       message: 'Đăng ký tài khoản thành công!',
       userId: result.insertId

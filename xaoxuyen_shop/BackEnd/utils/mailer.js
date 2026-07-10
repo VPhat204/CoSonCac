@@ -381,3 +381,264 @@ Vui lòng vào trang quản trị để phê duyệt hoặc từ chối yêu c�
   }
 };
 
+exports.sendNewUserAdminEmail = async (adminEmail, user) => {
+  const emailContent = `
+=========================================
+THÔNG BÁO: KHÁCH HÀNG ĐĂNG KÝ MỚI
+=========================================
+Họ tên khách hàng: ${user.full_name}
+Email: ${user.email}
+Số điện thoại: ${user.phone || 'Chưa cung cấp'}
+Thời gian đăng ký: ${new Date().toLocaleString('vi-VN')}
+=========================================
+`;
+
+  try {
+    const logDir = path.join(__dirname, '../logs');
+    if (!fs.existsSync(logDir)) {
+      fs.mkdirSync(logDir, { recursive: true });
+    }
+    fs.appendFileSync(
+      path.join(logDir, 'emails.log'),
+      `[${new Date().toISOString()}] ${emailContent}\n`
+    );
+  } catch (err) {
+    console.error('Lỗi ghi log email khách hàng mới:', err.message);
+  }
+
+  console.log(`--- EMAIL KHÁCH HÀNG MỚI GỬI ĐẾN ADMIN ${adminEmail} ---`);
+  console.log(emailContent);
+  console.log('-------------------------------------------');
+
+  if (nodemailer && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+      }
+    });
+
+    const mailOptions = {
+      from: `"Hồn Việt Phục Trang" <${process.env.SMTP_USER}>`,
+      to: adminEmail,
+      subject: `[Hồn Việt Phục Trang] Khách hàng mới đăng ký: ${user.full_name}`,
+      text: emailContent,
+      html: `
+        <div style="font-family: Arial, sans-serif; font-size: 16px; color: #333; line-height: 1.6; max-width: 500px; margin: 0 auto; border: 1px solid #d4af37; padding: 20px; background-color: #fdfbf7;">
+          <h2 style="color: #800000; text-align: center; border-bottom: 2px solid #d4af37; padding-bottom: 10px; margin-top: 0;">KHÁCH HÀNG ĐĂNG KÝ MỚI</h2>
+          <p>Kính chào Nghệ nhân Quản trị,</p>
+          <p>Hệ thống Hồn Việt Phục Trang vừa ghi nhận một tài khoản khách hàng mới đăng ký:</p>
+          <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+            <tr style="background-color: #f7f3e8;">
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold; width: 35%;">Họ tên</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0;">${user.full_name}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold;">Email</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0;">${user.email}</td>
+            </tr>
+            <tr style="background-color: #f7f3e8;">
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold;">Số điện thoại</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0;">${user.phone || 'Chưa cung cấp'}</td>
+            </tr>
+          </table>
+          <p>Thông tin chi tiết đã được cập nhật vào cơ sở dữ liệu. Vui lòng vào trang quản trị để quản lý người dùng.</p>
+          <p style="font-size: 12px; color: #666; text-align: center; margin-top: 30px; border-top: 1px solid #e0d0b0; padding-top: 10px;">
+            Hệ thống gửi thư tự động Hồn Việt Phục Trang.
+          </p>
+        </div>
+      `
+    };
+    return transporter.sendMail(mailOptions);
+  }
+};
+
+exports.sendNewOrderAdminEmail = async (adminEmail, orderData, items) => {
+  const itemsText = items.map(item => `- ${item.productName} (x${item.quantity}) - ${parseFloat(item.price).toLocaleString('vi-VN')}đ`).join('\n');
+  
+  const emailContent = `
+=========================================
+THÔNG BÁO: ĐƠN HÀNG MỚI ĐÃ ĐƯỢC ĐẶT
+=========================================
+Mã đơn hàng: #${orderData.order_code}
+Khách hàng: ${orderData.receiver_name}
+Số điện thoại: ${orderData.receiver_phone}
+Địa chỉ nhận hàng: ${orderData.receiver_address}
+Tổng giá trị đơn hàng: ${parseFloat(orderData.total_amount).toLocaleString('vi-VN')}đ
+Phương thức thanh toán: ${orderData.payment_method === 'bank' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)'}
+
+MẶT HÀNG ĐẶT:
+${itemsText}
+=========================================
+`;
+
+  try {
+    const logDir = path.join(__dirname, '../logs');
+    if (!fs.existsSync(logDir)) {
+      fs.mkdirSync(logDir, { recursive: true });
+    }
+    fs.appendFileSync(
+      path.join(logDir, 'emails.log'),
+      `[${new Date().toISOString()}] ${emailContent}\n`
+    );
+  } catch (err) {
+    console.error('Lỗi ghi log email đơn hàng mới cho admin:', err.message);
+  }
+
+  console.log(`--- EMAIL ĐƠN HÀNG MỚI GỬI ĐẾN ADMIN ${adminEmail} ---`);
+  console.log(emailContent);
+  console.log('-------------------------------------------');
+
+  if (nodemailer && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+      }
+    });
+
+    const itemsHtml = items.map(item => `
+      <tr>
+        <td style="padding: 8px; border: 1px solid #e0d0b0;">${item.productName}</td>
+        <td style="padding: 8px; border: 1px solid #e0d0b0; text-align: center;">${item.quantity}</td>
+        <td style="padding: 8px; border: 1px solid #e0d0b0; text-align: right;">${parseFloat(item.price).toLocaleString('vi-VN')}₫</td>
+      </tr>
+    `).join('');
+
+    const mailOptions = {
+      from: `"Hồn Việt Phục Trang" <${process.env.SMTP_USER}>`,
+      to: adminEmail,
+      subject: `[ĐƠN HÀNG MỚI #${orderData.order_code}] Yêu cầu duyệt từ ${orderData.receiver_name}`,
+      text: emailContent,
+      html: `
+        <div style="font-family: Arial, sans-serif; font-size: 16px; color: #333; line-height: 1.6; max-width: 600px; margin: 0 auto; border: 1px solid #d4af37; padding: 20px; background-color: #fdfbf7;">
+          <h2 style="color: #800000; text-align: center; border-bottom: 2px solid #d4af37; padding-bottom: 10px; margin-top: 0;">CÓ ĐƠN HÀNG MỚI CẦN DUYỆT</h2>
+          <p>Kính chào Nghệ nhân Quản trị,</p>
+          <p>Hệ thống vừa nhận được một đơn đặt hàng mới cần được xử lý:</p>
+          
+          <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+            <tr style="background-color: #f7f3e8;">
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold; width: 40%;">Mã đơn hàng</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; color: #800000; font-weight: bold;">#${orderData.order_code}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold;">Khách hàng</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0;">${orderData.receiver_name}</td>
+            </tr>
+            <tr style="background-color: #f7f3e8;">
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold;">Số điện thoại</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0;">${orderData.receiver_phone}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold;">Địa chỉ nhận hàng</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0;">${orderData.receiver_address}</td>
+            </tr>
+            <tr style="background-color: #f7f3e8;">
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold;">Tổng tiền</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold; color: #800000;">${parseFloat(orderData.total_amount).toLocaleString('vi-VN')}₫</td>
+            </tr>
+          </table>
+
+          <h3 style="color: #800000; border-bottom: 1px solid #e0d0b0; padding-bottom: 5px;">Chi Tiết Mặt Hàng</h3>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead>
+              <tr style="background-color: #f0e6cf;">
+                <th style="padding: 8px; border: 1px solid #e0d0b0; text-align: left;">Sản phẩm</th>
+                <th style="padding: 8px; border: 1px solid #e0d0b0; text-align: center;">SL</th>
+                <th style="padding: 8px; border: 1px solid #e0d0b0; text-align: right;">Đơn giá</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsHtml}
+            </tbody>
+          </table>
+
+          <p>Kính mời Nghệ nhân Quản trị vào trang quản trị để xem và chuẩn bị hàng phục trang.</p>
+          <p style="font-size: 12px; color: #666; text-align: center; margin-top: 30px; border-top: 1px solid #e0d0b0; padding-top: 10px;">
+            Hệ thống gửi thư tự động Hồn Việt Phục Trang.
+          </p>
+        </div>
+      `
+    };
+    return transporter.sendMail(mailOptions);
+  }
+};
+
+exports.sendLowStockAdminEmail = async (adminEmail, product) => {
+  const emailContent = `
+=========================================
+CẢNH BÁO KHO: SẢN PHẨM SẮP HẾT HÀNG
+=========================================
+Mã sản phẩm: #${product.id}
+Tên sản phẩm: ${product.name}
+Số lượng tồn kho còn lại: ${product.total_stock} sản phẩm.
+Ngưỡng cảnh báo: Dưới 5 sản phẩm.
+Vui lòng liên hệ nhà xưởng hoặc nghệ nhân đo may để nhập thêm hàng.
+=========================================
+`;
+
+  try {
+    const logDir = path.join(__dirname, '../logs');
+    if (!fs.existsSync(logDir)) {
+      fs.mkdirSync(logDir, { recursive: true });
+    }
+    fs.appendFileSync(
+      path.join(logDir, 'emails.log'),
+      `[${new Date().toISOString()}] ${emailContent}\n`
+    );
+  } catch (err) {
+    console.error('Lỗi ghi log email cảnh báo tồn kho:', err.message);
+  }
+
+  console.log(`--- EMAIL CẢNH BÁO TỒN KHO GỬI ĐẾN ADMIN ${adminEmail} ---`);
+  console.log(emailContent);
+  console.log('-------------------------------------------');
+
+  if (nodemailer && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+      }
+    });
+
+    const mailOptions = {
+      from: `"Hồn Việt Phục Trang" <${process.env.SMTP_USER}>`,
+      to: adminEmail,
+      subject: `[CẢNH BÁO KHO HÀNG] Sản phẩm "${product.name}" sắp hết hàng`,
+      text: emailContent,
+      html: `
+        <div style="font-family: Arial, sans-serif; font-size: 16px; color: #333; line-height: 1.6; max-width: 500px; margin: 0 auto; border: 1px solid #ff4500; padding: 20px; background-color: #fdfbf7;">
+          <h2 style="color: #ff4500; text-align: center; border-bottom: 2px solid #ff4500; padding-bottom: 10px; margin-top: 0;">CẢNH BÁO HÀNG TỒN KHO THẤP</h2>
+          <p>Kính chào Nghệ nhân Quản trị,</p>
+          <p>Hệ thống kho hàng ghi nhận sản phẩm sau đây có số lượng tồn kho giảm xuống dưới mức an toàn (5 sản phẩm):</p>
+          <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+            <tr style="background-color: #ffe4e1;">
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold; width: 40%;">Sản phẩm</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold; color: #b22222;">${product.name} (ID: ${product.id})</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; font-weight: bold;">Tồn kho hiện tại</td>
+              <td style="padding: 8px; border: 1px solid #e0d0b0; color: #b22222; font-weight: bold; font-size: 18px;">${product.total_stock} sản phẩm</td>
+            </tr>
+          </table>
+          <p>Vui lòng tiến hành bổ sung hàng hóa hoặc cập nhật số lượng tồn kho trong trang quản trị để tránh gián đoạn dịch vụ phục trang biểu diễn.</p>
+          <p style="font-size: 12px; color: #666; text-align: center; margin-top: 30px; border-top: 1px solid #e0d0b0; padding-top: 10px;">
+            Hệ thống gửi thư tự động Hồn Việt Phục Trang.
+          </p>
+        </div>
+      `
+    };
+    return transporter.sendMail(mailOptions);
+  }
+};
+

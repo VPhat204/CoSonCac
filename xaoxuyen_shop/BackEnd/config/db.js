@@ -11,7 +11,9 @@ const pool = mysql.createPool({
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
-  queueLimit: 0
+  queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000
 });
 
 pool.on('error', (err) => {
@@ -54,6 +56,39 @@ async function testConnection() {
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // Create system_settings table if it does not exist
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS system_settings (
+        setting_key VARCHAR(100) PRIMARY KEY,
+        setting_value TEXT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    const defaultSettings = [
+      ['store_name', 'Cổ Phong Các - Atelier Nghệ thuật'],
+      ['phone', '+84 901 234 567'],
+      ['email', 'lienhe@cophongcac.vn'],
+      ['address', '123 Đường Nghệ Thuật, Phường Bến Thành, Quận 1, TP. HCM'],
+      ['bank_name', 'Vietcombank (VCB)'],
+      ['account_number', '1012345678'],
+      ['account_holder', 'NGUYEN VAN A'],
+      ['momo_enabled', '1'],
+      ['vnpay_enabled', '0'],
+      ['new_order_email', '1'],
+      ['low_stock_email', '1'],
+      ['new_user_email', '0'],
+      ['browser_push', '1']
+    ];
+
+    for (const [key, val] of defaultSettings) {
+      await connection.query(
+        'INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES (?, ?)',
+        [key, val]
+      );
+    }
     
     // Add size column to order_items if it does not exist
     try {

@@ -106,4 +106,72 @@ const resetSettings = async (req, res) => {
   }
 };
 
-module.exports = { getSettings, updateSettings, resetSettings };
+/**
+ * GET /api/settings/system
+ * Lấy cấu hình hệ thống (Public/Admin)
+ */
+const getSystemSettings = async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT setting_key, setting_value FROM system_settings');
+    const settings = {};
+    rows.forEach(r => {
+      let val = r.setting_value;
+      if (val === '1') val = true;
+      else if (val === '0') val = false;
+      settings[r.setting_key] = val;
+    });
+    res.status(200).json(settings);
+  } catch (err) {
+    console.error('getSystemSettings error:', err);
+    res.status(500).json({ message: 'Lỗi khi lấy cấu hình hệ thống!' });
+  }
+};
+
+/**
+ * PUT /api/settings/system
+ * Cập nhật cấu hình hệ thống (Admin only)
+ */
+const updateSystemSettings = async (req, res) => {
+  const settingsData = req.body;
+  const ALLOWED_KEYS = new Set([
+    'store_name', 'phone', 'email', 'address',
+    'bank_name', 'account_number', 'account_holder',
+    'momo_enabled', 'vnpay_enabled',
+    'new_order_email', 'low_stock_email', 'new_user_email', 'browser_push'
+  ]);
+
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    for (const key of Object.keys(settingsData)) {
+      if (ALLOWED_KEYS.has(key)) {
+        let val = settingsData[key];
+        if (typeof val === 'boolean') {
+          val = val ? '1' : '0';
+        }
+        await connection.query(
+          'INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?',
+          [key, val, val]
+        );
+      }
+    }
+
+    await connection.commit();
+    res.status(200).json({ message: 'Đã lưu cấu hình hệ thống thành công!' });
+  } catch (err) {
+    await connection.rollback();
+    console.error('updateSystemSettings error:', err);
+    res.status(500).json({ message: 'Lỗi khi cập nhật cấu hình hệ thống!' });
+  } finally {
+    connection.release();
+  }
+};
+
+module.exports = { 
+  getSettings, 
+  updateSettings, 
+  resetSettings,
+  getSystemSettings,
+  updateSystemSettings
+};

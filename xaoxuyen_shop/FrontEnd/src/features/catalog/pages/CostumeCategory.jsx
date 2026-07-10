@@ -1,18 +1,15 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import ProductCard from '../../../components/ProductCard';
 import { useCostumeCategory } from '../hooks/useCostumeCategory';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 export default function CostumeCategory() {
+  const { t } = useTranslation();
   const {
-    searchParams,
-    setSearchParams,
     costumes,
-    setCostumes,
     categories,
     selectedCategory,
     selectedRoles,
-    setSelectedRoles,
     selectedMaterials,
     setSelectedMaterials,
     sortBy,
@@ -32,7 +29,7 @@ export default function CostumeCategory() {
   } = useCostumeCategory();
 
   const handleMaterialChange = (material) => {
-    setSelectedMaterials(prev => 
+    setSelectedMaterials(prev =>
       prev.includes(material) ? prev.filter(m => m !== material) : [...prev, material]
     );
   };
@@ -45,10 +42,10 @@ export default function CostumeCategory() {
   const filteredCostumes = costumes.filter(item => {
     const roleMatch = selectedRoles.length === 0 || selectedRoles.includes(item.role_info);
     const materialMatch = selectedMaterials.length === 0 || selectedMaterials.includes(item.material);
-    
+
     const ratingVal = item.rating ? parseFloat(item.rating) : 0;
     const ratingMatch = selectedRating === 0 || ratingVal >= selectedRating;
-    
+
     return roleMatch && materialMatch && ratingMatch;
   });
 
@@ -67,11 +64,11 @@ export default function CostumeCategory() {
         <section className="mb-12">
           <div className="flex items-center gap-4 mb-4">
             <span className="h-px w-12 bg-primary"></span>
-            <span className="font-label-md text-primary tracking-widest">DI SẢN NGHỆ THUẬT</span>
+            <span className="font-label-md text-primary tracking-widest">{t('catalog.categorySub')}</span>
           </div>
-          <h2 className="font-display-lg text-display-lg text-primary mb-6">Phục Trang Tuồng Cổ</h2>
+          <h2 className="font-display-lg text-display-lg text-primary mb-6">{t('catalog.categoryTitle')}</h2>
           <p className="max-w-2xl text-on-surface-variant font-body-lg text-body-lg">
-            Khám phá bộ sưu tập phục trang được chế tác thủ công bởi các nghệ nhân ưu tú, tái hiện khí chất hào hùng và vẻ đẹp tinh xảo của nghệ thuật Tuồng truyền thống.
+            {t('catalog.categorySubtitle')}
           </p>
         </section>
 
@@ -79,22 +76,22 @@ export default function CostumeCategory() {
           {/* Sidebar Filters */}
           <aside className="lg:col-span-3 space-y-8">
             <div>
-              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">Danh Mục</h3>
+              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">{t('catalog.categoryHeader')}</h3>
               <div className="space-y-3">
                 <label className="flex items-center gap-3 cursor-pointer group">
-                  <input 
-                    type="radio" 
+                  <input
+                    type="radio"
                     name="category"
                     checked={selectedCategory === ''}
                     onChange={() => handleCategoryChange('')}
                     className="text-primary focus:ring-primary border-on-background"
                   />
-                  <span className="font-label-md text-on-surface group-hover:text-primary transition-colors">Tất cả bảo vật</span>
+                  <span className="font-label-md text-on-surface group-hover:text-primary transition-colors">{t('catalog.filterAll')}</span>
                 </label>
                 {categories.map(cat => (
                   <label key={cat.id} className="flex items-center gap-3 cursor-pointer group">
-                    <input 
-                      type="radio" 
+                    <input
+                      type="radio"
                       name="category"
                       checked={selectedCategory === String(cat.id)}
                       onChange={() => handleCategoryChange(String(cat.id))}
@@ -107,11 +104,11 @@ export default function CostumeCategory() {
             </div>
 
             <div>
-              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">Vai Diễn</h3>
+              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">{t('catalog.roleHeader')}</h3>
               <div className="space-y-3">
                 {uniqueRoles.slice(0, visibleRolesCount).map(role => (
                   <label key={role} className="flex items-center gap-3 cursor-pointer group">
-                    <input 
+                    <input
                       type="checkbox"
                       checked={selectedRoles.includes(role)}
                       onChange={() => handleRoleChange(role)}
@@ -121,22 +118,22 @@ export default function CostumeCategory() {
                   </label>
                 ))}
                 {uniqueRoles.length > visibleRolesCount && (
-                  <button 
+                  <button
                     onClick={() => setVisibleRolesCount(prev => prev + 5)}
                     className="text-xs text-primary hover:text-secondary font-bold transition-colors mt-1 block"
                   >
-                    Xem thêm (+{uniqueRoles.length - visibleRolesCount > 5 ? 5 : uniqueRoles.length - visibleRolesCount})
+                    {t('catalog.seeMore')} (+{uniqueRoles.length - visibleRolesCount > 5 ? 5 : uniqueRoles.length - visibleRolesCount})
                   </button>
                 )}
               </div>
             </div>
 
             <div>
-              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">Chất Liệu</h3>
+              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">{t('catalog.materialHeader')}</h3>
               <div className="space-y-3">
                 {uniqueMaterials.slice(0, visibleMaterialsCount).map(material => (
                   <label key={material} className="flex items-center gap-3 cursor-pointer group">
-                    <input 
+                    <input
                       type="checkbox"
                       checked={selectedMaterials.includes(material)}
                       onChange={() => handleMaterialChange(material)}
@@ -146,30 +143,30 @@ export default function CostumeCategory() {
                   </label>
                 ))}
                 {uniqueMaterials.length > visibleMaterialsCount && (
-                  <button 
+                  <button
                     onClick={() => setVisibleMaterialsCount(prev => prev + 5)}
                     className="text-xs text-primary hover:text-secondary font-bold transition-colors mt-1 block"
                   >
-                    Xem thêm (+{uniqueMaterials.length - visibleMaterialsCount > 5 ? 5 : uniqueMaterials.length - visibleMaterialsCount})
+                    {t('catalog.seeMore')} (+{uniqueMaterials.length - visibleMaterialsCount > 5 ? 5 : uniqueMaterials.length - visibleMaterialsCount})
                   </button>
                 )}
               </div>
             </div>
 
             <div>
-              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">Đánh Giá</h3>
+              <h3 className="font-headline-md text-headline-md text-primary mb-4 border-b border-outline pb-2">{t('catalog.ratingHeader')}</h3>
               <div className="space-y-3">
                 {[
-                  { value: 0, label: 'Tất cả đánh giá' },
-                  { value: 5, label: '5 sao tuyệt đối' },
-                  { value: 4, label: 'Từ 4 sao trở lên' },
-                  { value: 3, label: 'Từ 3 sao trở lên' },
-                  { value: 2, label: 'Từ 2 sao trở lên' },
-                  { value: 1, label: 'Từ 1 sao trở lên' },
+                  { value: 0, label: t('catalog.ratingAll') },
+                  { value: 5, label: t('catalog.rating5') },
+                  { value: 4, label: t('catalog.rating4') },
+                  { value: 3, label: t('catalog.rating3') },
+                  { value: 2, label: t('catalog.rating2') },
+                  { value: 1, label: t('catalog.rating1') },
                 ].map(rateOpt => (
                   <label key={rateOpt.value} className="flex items-center gap-3 cursor-pointer group">
-                    <input 
-                      type="radio" 
+                    <input
+                      type="radio"
                       name="ratingFilter"
                       checked={selectedRating === rateOpt.value}
                       onChange={() => setSelectedRating(rateOpt.value)}
@@ -187,9 +184,9 @@ export default function CostumeCategory() {
             </div>
 
             <div className="bg-surface-container p-6 border border-outline/20">
-              <h4 className="font-headline-md text-headline-md text-secondary mb-2 italic text-sm">Lời ngỏ nghệ nhân</h4>
+              <h4 className="font-headline-md text-headline-md text-secondary mb-2 italic text-sm">{t('catalog.artisanNoteTitle')}</h4>
               <p className="text-on-surface-variant font-label-md leading-relaxed italic">
-                "Mỗi đường kim sợi chỉ không chỉ là may mặc, mà là khắc họa linh hồn nhân vật trên thánh đường sân khấu."
+                {t('catalog.artisanNoteQuote')}
               </p>
             </div>
           </aside>
@@ -197,75 +194,74 @@ export default function CostumeCategory() {
           {/* Product Grid */}
           <div className="lg:col-span-9">
             <div className="flex justify-between items-center mb-8 border-b border-outline-variant pb-4">
-              <span className="font-label-md text-on-surface-variant">Hiển thị {filteredCostumes.length} bảo vật</span>
+              <span className="font-label-md text-on-surface-variant">{t('catalog.displayCount').replace('{count}', filteredCostumes.length)}</span>
               <div className="flex items-center gap-2">
-                <span className="font-label-md text-on-surface">Sắp xếp:</span>
-                <select 
+                <span className="font-label-md text-on-surface">{t('catalog.sortBy')}</span>
+                <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   className="bg-transparent border-none focus:ring-0 font-label-md text-primary cursor-pointer"
                 >
-                  <option value="popular">Phổ biến nhất</option>
-                  <option value="price-asc">Giá từ thấp đến cao</option>
-                  <option value="price-desc">Giá từ cao đến thấp</option>
+                  <option value="popular">{t('catalog.sortPopular')}</option>
+                  <option value="price-asc">{t('catalog.sortPriceAsc')}</option>
+                  <option value="price-desc">{t('catalog.sortPriceDesc')}</option>
                 </select>
               </div>
             </div>
 
-             {loading ? (
-               <div className="text-center py-24">
-                 <span className="material-symbols-outlined text-5xl text-primary animate-spin mb-4 block">sync</span>
-                 <p className="font-headline-md text-headline-md text-primary">Đang kết nối thư viện bảo vật...</p>
-               </div>
-             ) : filteredCostumes.length === 0 ? (
-               <div className="text-center py-24 border border-outline/30 p-12 bg-surface-container-low">
-                 <span className="material-symbols-outlined text-5xl text-outline/50 mb-4 block">search_off</span>
-                 <p className="font-headline-md text-headline-md text-primary">Không tìm thấy bảo vật phù hợp</p>
-                 <p className="text-on-surface-variant mt-2 text-body-md">Vui lòng thử bỏ bớt các bộ lọc.</p>
-               </div>
-             ) : (
-               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
-                 {paginatedCostumes.map(costume => (
-                   <ProductCard 
-                     key={costume.id}
-                     id={costume.id}
-                     name={costume.name}
-                     tag={costume.category_name}
-                     image={costume.main_image}
-                     price={costume.price ? parseFloat(costume.price) : 0}
-                     rating={costume.rating}
-                     material={costume.material}
-                   />
-                 ))}
-               </div>
-             )}
+            {loading ? (
+              <div className="text-center py-24">
+                <span className="material-symbols-outlined text-5xl text-primary animate-spin mb-4 block">sync</span>
+                <p className="font-headline-md text-headline-md text-primary">{t('catalog.loading')}</p>
+              </div>
+            ) : filteredCostumes.length === 0 ? (
+              <div className="text-center py-24 border border-outline/30 p-12 bg-surface-container-low">
+                <span className="material-symbols-outlined text-5xl text-outline/50 mb-4 block">search_off</span>
+                <p className="font-headline-md text-headline-md text-primary">{t('catalog.notFound')}</p>
+                <p className="text-on-surface-variant mt-2 text-body-md">{t('catalog.notFoundDesc')}</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
+                {paginatedCostumes.map(costume => (
+                  <ProductCard
+                    key={costume.id}
+                    id={costume.id}
+                    name={costume.name}
+                    tag={costume.category_name}
+                    image={costume.main_image}
+                    price={costume.price ? parseFloat(costume.price) : 0}
+                    rating={costume.rating}
+                    material={costume.material}
+                  />
+                ))}
+              </div>
+            )}
 
             {/* Pagination */}
             {totalPages >= 1 && (
               <div className="mt-16 flex justify-center items-center gap-2">
-                <button 
+                <button
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                   className="w-10 h-10 flex items-center justify-center border border-outline hover:bg-primary hover:text-white transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-on-surface"
                 >
                   <span className="material-symbols-outlined scale-75">chevron_left</span>
                 </button>
-                
+
                 {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
                   <button
                     key={pageNum}
                     onClick={() => setCurrentPage(pageNum)}
-                    className={`w-10 h-10 flex items-center justify-center border transition-all font-bold ${
-                      currentPage === pageNum
+                    className={`w-10 h-10 flex items-center justify-center border transition-all font-bold ${currentPage === pageNum
                         ? 'border-primary bg-primary text-white'
                         : 'border-outline hover:bg-primary hover:text-white'
-                    }`}
+                      }`}
                   >
                     {pageNum}
                   </button>
                 ))}
 
-                <button 
+                <button
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                   className="w-10 h-10 flex items-center justify-center border border-outline hover:bg-primary hover:text-white transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-on-surface"

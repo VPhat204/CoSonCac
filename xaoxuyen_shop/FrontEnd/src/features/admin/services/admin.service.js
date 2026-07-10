@@ -27,6 +27,10 @@ export const adminService = {
     return api.get('/orders/admin');
   },
 
+  async getDashboardStats(period = 'week', offset = 0) {
+    return api.get(`/orders/admin/dashboard-stats?period=${period}&offset=${offset}`);
+  },
+
   async updateOrderStatus(orderId, orderStatus) {
     return api.put(`/orders/admin/${orderId}`, { orderStatus });
   },
@@ -58,5 +62,13 @@ export const adminService = {
 
   async deleteProduct(productId) {
     return api.delete(`/products/${productId}`);
+  },
+
+  async getSystemSettings() {
+    return api.get('/settings/system');
+  },
+
+  async updateSystemSettings(settingsData) {
+    return api.put('/settings/system', settingsData);
   }
 };

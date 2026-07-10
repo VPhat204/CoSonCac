@@ -1,32 +1,109 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import message from '../../../utils/message';
+import { adminService } from '../services/admin.service';
 
 export default function SystemSettings() {
   // Tab state
   const [activeTab, setActiveTab] = useState('general');
   
   // General settings
-  const [storeName, setStoreName] = useState('Cổ Phong Các - Atelier Nghệ thuật');
-  const [phone, setPhone] = useState('+84 901 234 567');
-  const [email, setEmail] = useState('lienhe@cophongcac.vn');
-  const [address, setAddress] = useState('123 Đường Nghệ Thuật, Phường Bến Thành, Quận 1, TP. HCM');
+  const [storeName, setStoreName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
   
   // Payment settings
-  const [bankName, setBankName] = useState('Vietcombank (VCB)');
-  const [accountNumber, setAccountNumber] = useState('1012345678');
-  const [accountHolder, setAccountHolder] = useState('NGUYEN VAN A');
-  const [momoEnabled, setMomoEnabled] = useState(true);
+  const [bankName, setBankName] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [accountHolder, setAccountHolder] = useState('');
+  const [momoEnabled, setMomoEnabled] = useState(false);
   const [vnpayEnabled, setVnpayEnabled] = useState(false);
   
   // Notification settings
-  const [newOrderEmail, setNewOrderEmail] = useState(true);
-  const [lowStockEmail, setLowStockEmail] = useState(true);
+  const [newOrderEmail, setNewOrderEmail] = useState(false);
+  const [lowStockEmail, setLowStockEmail] = useState(false);
   const [newUserEmail, setNewUserEmail] = useState(false);
-  const [browserPush, setBrowserPush] = useState(true);
+  const [browserPush, setBrowserPush] = useState(false);
 
-  const handleSubmit = (e) => {
+  // Keep a reference to original values for "Cancel changes"
+  const [originalSettings, setOriginalSettings] = useState(null);
+
+  async function loadSettings() {
+    try {
+      const data = await adminService.getSystemSettings();
+      setStoreName(data.store_name || '');
+      setPhone(data.phone || '');
+      setEmail(data.email || '');
+      setAddress(data.address || '');
+      
+      setBankName(data.bank_name || '');
+      setAccountNumber(data.account_number || '');
+      setAccountHolder(data.account_holder || '');
+      setMomoEnabled(!!data.momo_enabled);
+      setVnpayEnabled(!!data.vnpay_enabled);
+      
+      setNewOrderEmail(!!data.new_order_email);
+      setLowStockEmail(!!data.low_stock_email);
+      setNewUserEmail(!!data.new_user_email);
+      setBrowserPush(!!data.browser_push);
+
+      setOriginalSettings(data);
+    } catch (err) {
+      console.error('Không thể lấy cài đặt hệ thống:', err.message);
+      message.error('Không thể tải cấu hình hệ thống từ máy chủ.');
+    }
+  }
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const handleCancel = () => {
+    if (originalSettings) {
+      setStoreName(originalSettings.store_name || '');
+      setPhone(originalSettings.phone || '');
+      setEmail(originalSettings.email || '');
+      setAddress(originalSettings.address || '');
+      
+      setBankName(originalSettings.bank_name || '');
+      setAccountNumber(originalSettings.account_number || '');
+      setAccountHolder(originalSettings.account_holder || '');
+      setMomoEnabled(!!originalSettings.momo_enabled);
+      setVnpayEnabled(!!originalSettings.vnpay_enabled);
+      
+      setNewOrderEmail(!!originalSettings.new_order_email);
+      setLowStockEmail(!!originalSettings.low_stock_email);
+      setNewUserEmail(!!originalSettings.new_user_email);
+      setBrowserPush(!!originalSettings.browser_push);
+      message.info('Đã hoàn tác các thay đổi chưa lưu.');
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    message.success('Đã lưu cấu hình hệ thống thành công!');
+    try {
+      const payload = {
+        store_name: storeName,
+        phone,
+        email,
+        address,
+        bank_name: bankName,
+        account_number: accountNumber,
+        account_holder: accountHolder,
+        momo_enabled: momoEnabled,
+        vnpay_enabled: vnpayEnabled,
+        new_order_email: newOrderEmail,
+        low_stock_email: lowStockEmail,
+        new_user_email: newUserEmail,
+        browser_push: browserPush
+      };
+      await adminService.updateSystemSettings(payload);
+      setOriginalSettings(payload);
+      message.success('Đã lưu cấu hình hệ thống thành công!');
+    } catch (err) {
+      console.error('Không thể cập nhật cấu hình hệ thống:', err.message);
+      message.error('Lưu cấu hình thất bại: ' + err.message);
+    }
   };
 
   const renderTabContent = () => {
@@ -113,7 +190,11 @@ export default function SystemSettings() {
                     </div>
                     <span className="font-body-md text-primary">50.000 đ</span>
                   </div>
-                  <button className="w-full py-3 border border-dashed border-outline text-on-surface-variant font-label-md hover:bg-surface transition-colors flex items-center justify-center gap-2">
+                  <button 
+                    type="button"
+                    onClick={() => message.warning("Chức năng thêm khu vực giao hàng sẽ được phát triển ở phiên bản kế tiếp.")}
+                    className="w-full py-3 border border-dashed border-outline text-on-surface-variant font-label-md hover:bg-surface transition-colors flex items-center justify-center gap-2"
+                  >
                     <span className="material-symbols-outlined text-sm">add</span> Thêm khu vực vận chuyển
                   </button>
                 </div>
@@ -347,6 +428,7 @@ export default function SystemSettings() {
           <footer className="mt-16 pt-8 border-t border-outline-variant flex flex-wrap justify-end gap-4">
             <button 
               type="button"
+              onClick={handleCancel}
               className="px-8 py-3 border border-primary text-primary font-label-md uppercase tracking-widest hover:bg-primary-fixed transition-colors"
             >
               Hủy thay đổi

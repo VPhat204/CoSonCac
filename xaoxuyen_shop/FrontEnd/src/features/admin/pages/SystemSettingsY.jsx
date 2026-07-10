@@ -1,21 +1,62 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import message from '../../../utils/message';
+import { adminService } from '../services/admin.service';
 
 export default function SystemSettingsY() {
-  const [storeName, setStoreName] = useState('Cổ Phong Các - Atelier Nghệ thuật');
-  const [phone, setPhone] = useState('+84 901 234 567');
-  const [email, setEmail] = useState('lienhe@cophongcac.vn');
-  const [address, setAddress] = useState('123 Đường Nghệ Thuật, Phường Bến Thành, Quận 1, TP. HCM');
+  const [storeName, setStoreName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
   
-  const [momoActive, setMomoActive] = useState(true);
+  const [momoActive, setMomoActive] = useState(false);
   const [vnpayActive, setVnpayActive] = useState(false);
-  const [bankName, setBankName] = useState('Vietcombank (VCB)');
-  const [bankNumber, setBankNumber] = useState('1012345678');
-  const [bankOwner, setBankOwner] = useState('NGUYEN VAN A');
+  const [bankName, setBankName] = useState('');
+  const [bankNumber, setBankNumber] = useState('');
+  const [bankOwner, setBankOwner] = useState('');
 
-  const handleSubmit = (e) => {
+  async function loadSettings() {
+    try {
+      const data = await adminService.getSystemSettings();
+      setStoreName(data.store_name || '');
+      setPhone(data.phone || '');
+      setEmail(data.email || '');
+      setAddress(data.address || '');
+      
+      setBankName(data.bank_name || '');
+      setBankNumber(data.account_number || '');
+      setBankOwner(data.account_holder || '');
+      setMomoActive(!!data.momo_enabled);
+      setVnpayActive(!!data.vnpay_enabled);
+    } catch (err) {
+      console.error('Không thể lấy cài đặt hệ thống:', err.message);
+      message.error('Không thể tải cấu hình hệ thống từ máy chủ.');
+    }
+  }
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    message.success("Đã lưu các cấu hình tài chính & tích hợp hệ thống!");
+    try {
+      const payload = {
+        store_name: storeName,
+        phone,
+        email,
+        address,
+        bank_name: bankName,
+        account_number: bankNumber,
+        account_holder: bankOwner,
+        momo_enabled: momoActive,
+        vnpay_enabled: vnpayActive
+      };
+      await adminService.updateSystemSettings(payload);
+      message.success("Đã lưu các cấu hình tài chính & tích hợp hệ thống!");
+    } catch (err) {
+      console.error('Không thể cập nhật cấu hình hệ thống:', err.message);
+      message.error('Lưu cấu hình thất bại: ' + err.message);
+    }
   };
 
   return (

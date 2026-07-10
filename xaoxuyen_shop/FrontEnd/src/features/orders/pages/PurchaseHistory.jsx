@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../../../components/Sidebar';
 import { usePurchaseHistory } from '../hooks/usePurchaseHistory';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 export default function PurchaseHistory() {
+  const { t, lang } = useTranslation();
   const {
     orders,
     loading,
@@ -31,14 +33,24 @@ export default function PurchaseHistory() {
     submittingSupport,
     handleCancelOrderSubmit,
     handleSupportSubmit,
-    getStatusInfo,
+    getStatusInfo: getStatusInfoRaw,
     getImageUrl
   } = usePurchaseHistory();
+
+  const getStatusInfo = (status) => {
+    const raw = getStatusInfoRaw(status);
+    let labelKey = 'orders.statusPending';
+    if (status === 'confirmed') labelKey = 'orders.statusConfirmed';
+    if (status === 'shipping') labelKey = 'orders.statusShipping';
+    if (status === 'completed') labelKey = 'orders.statusCompleted';
+    if (status === 'cancelled') labelKey = 'orders.statusCancelled';
+    return { ...raw, label: t(labelKey) };
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-background text-on-surface font-body-md flex items-center justify-center">
-        <p className="font-headline-md text-primary">Đang tải lịch sử đơn hàng...</p>
+        <p className="font-headline-md text-primary">{t('orders.loading')}</p>
       </div>
     );
   }
@@ -53,27 +65,26 @@ export default function PurchaseHistory() {
           {/* Order History Content */}
           <div className="lg:col-span-9">
             <header className="mb-8">
-              <h1 className="font-headline-lg text-headline-lg text-primary mb-2">Lịch Sử Đơn Hàng</h1>
-              <p className="font-body-lg text-body-lg text-on-surface-variant">Theo dõi và quản lý các đơn đặt hàng thủ công của bạn.</p>
+              <h1 className="font-headline-lg text-headline-lg text-primary mb-2">{t('orders.title')}</h1>
+              <p className="font-body-lg text-body-lg text-on-surface-variant">{t('orders.subtitle')}</p>
             </header>
 
             {/* Status Tabs Filter */}
             <div className="flex border-b border-outline mb-8 overflow-x-auto scrollbar-none gap-2">
               {[
-                { id: 'pending', label: 'Đang xử lý' },
-                { id: 'shipping', label: 'Đang giao' },
-                { id: 'completed', label: 'Đã nhận' },
-                { id: 'cancelled', label: 'Hủy đơn' },
-                { id: 'all', label: 'Tất cả' },
+                { id: 'pending', label: t('orders.tabPending') },
+                { id: 'shipping', label: t('orders.tabShipping') },
+                { id: 'completed', label: t('orders.tabCompleted') },
+                { id: 'cancelled', label: t('orders.tabCancelled') },
+                { id: 'all', label: t('orders.tabAll') },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-5 py-3 font-label-md text-label-md uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${
-                    activeTab === tab.id
-                      ? 'border-primary text-primary font-bold bg-surface-container-low'
-                      : 'border-transparent text-on-surface-variant hover:text-primary hover:border-outline/50'
-                  }`}
+                  className={`px-5 py-3 font-label-md text-label-md uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${activeTab === tab.id
+                    ? 'border-primary text-primary font-bold bg-surface-container-low'
+                    : 'border-transparent text-on-surface-variant hover:text-primary hover:border-outline/50'
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -83,17 +94,17 @@ export default function PurchaseHistory() {
             {orders.length === 0 ? (
               <div className="border border-outline bg-surface-container-lowest p-12 text-center">
                 <span className="material-symbols-outlined text-5xl text-outline/50 mb-4 block">receipt_long</span>
-                <p className="font-headline-md text-headline-md text-primary">Bạn chưa có đơn hàng nào</p>
-                <p className="text-on-surface-variant mt-2 mb-8">Hãy thực hiện đơn hàng đầu tiên của bạn tại Hồn Việt Phục Trang.</p>
+                <p className="font-headline-md text-headline-md text-primary">{t('orders.emptyTitle')}</p>
+                <p className="text-on-surface-variant mt-2 mb-8">{t('orders.emptyDesc')}</p>
                 <Link to="/costumes" className="btn-primary inline-block px-8 py-4 font-label-md text-label-md uppercase tracking-widest">
-                  Quay lại mua sắm
+                  {t('orders.backToShopping')}
                 </Link>
               </div>
             ) : filteredOrders.length === 0 ? (
               <div className="border border-outline bg-surface-container-lowest p-12 text-center">
                 <span className="material-symbols-outlined text-5xl text-outline/50 mb-4 block">receipt_long</span>
-                <p className="font-headline-md text-headline-md text-primary">Không tìm thấy đơn hàng</p>
-                <p className="text-on-surface-variant mt-2 mb-8">Không có đơn hàng nào của bạn thuộc trạng thái này.</p>
+                <p className="font-headline-md text-headline-md text-primary">{t('orders.notFound')}</p>
+                <p className="text-on-surface-variant mt-2 mb-8">{t('orders.notFoundDesc')}</p>
               </div>
             ) : (
               <div className="space-y-6">
@@ -104,16 +115,16 @@ export default function PurchaseHistory() {
                       <div className="bg-surface-container-highest/50 px-6 py-4 border-b border-outline flex flex-wrap justify-between items-center gap-4">
                         <div className="flex gap-8 flex-wrap">
                           <div>
-                            <p className="text-on-surface-variant font-label-md text-[10px] uppercase tracking-widest">Mã Đơn Hàng</p>
+                            <p className="text-on-surface-variant font-label-md text-[10px] uppercase tracking-widest">{t('orders.orderCode')}</p>
                             <p className="font-bold text-primary font-body-md text-body-md">#{order.order_code}</p>
                           </div>
                           <div>
-                            <p className="text-on-surface-variant font-label-md text-[10px] uppercase tracking-widest">Ngày Đặt</p>
-                            <p className="font-body-md text-body-md">{new Date(order.created_at).toLocaleDateString('vi-VN')}</p>
+                            <p className="text-on-surface-variant font-label-md text-[10px] uppercase tracking-widest">{t('orders.orderDate')}</p>
+                            <p className="font-body-md text-body-md">{new Date(order.created_at).toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}</p>
                           </div>
                           <div>
-                            <p className="text-on-surface-variant font-label-md text-[10px] uppercase tracking-widest">Tổng Tiền</p>
-                            <p className="font-bold text-secondary font-body-md text-body-md">{parseFloat(order.total_amount).toLocaleString('vi-VN')}₫</p>
+                            <p className="text-on-surface-variant font-label-md text-[10px] uppercase tracking-widest">{t('orders.totalAmount')}</p>
+                            <p className="font-bold text-secondary font-body-md text-body-md">{parseFloat(order.total_amount).toLocaleString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}₫</p>
                           </div>
                         </div>
                         <div className={`flex items-center gap-2 px-3 py-1 font-label-md text-label-md ${statusInfo.classes}`}>
@@ -133,43 +144,43 @@ export default function PurchaseHistory() {
                             <div className="flex-1">
                               <h4 className="font-headline-md text-headline-md text-on-surface text-base">{item.product_name}</h4>
                               <p className="text-on-surface-variant text-body-md text-sm">
-                                {item.material && `Chất liệu: ${item.material} | `}{item.size && `Cỡ: ${item.size} | `}Số lượng: {item.quantity}
+                                {item.material && `${t('orders.material')} ${item.material} | `}{item.size && `${t('orders.size')} ${item.size} | `}{t('orders.quantity')} {item.quantity}
                               </p>
                             </div>
-                            <span className="font-headline-md text-primary font-bold">{(parseFloat(item.price) * item.quantity).toLocaleString('vi-VN')}₫</span>
+                            <span className="font-headline-md text-primary font-bold">{(parseFloat(item.price) * item.quantity).toLocaleString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}₫</span>
                           </div>
                         ))}
 
                         <div className="flex flex-wrap gap-4 pt-4 border-t border-outline items-center w-full">
-                          <button 
+                          <button
                             onClick={() => {
                               setSelectedOrderDetails(order);
                               setShowDetailsModal(true);
                             }}
                             className="bg-primary text-on-primary px-6 py-2 font-label-md text-label-md hover:opacity-90 transition-opacity"
                           >
-                            Xem Chi Tiết
+                            {t('orders.viewDetails')}
                           </button>
-                          
-                          <button 
+
+                          <button
                             onClick={() => {
                               setSupportingOrder(order);
                               setShowSupportModal(true);
                             }}
                             className="border border-outline px-6 py-2 font-label-md text-label-md hover:bg-surface-container-high transition-colors"
                           >
-                            Yêu Cầu Hỗ Trợ
+                            {t('orders.requestSupport')}
                           </button>
 
                           {(order.order_status === 'pending' || order.order_status === 'confirmed') && (
-                            <button 
+                            <button
                               onClick={() => {
                                 setCancellingOrder(order);
                                 setShowCancelModal(true);
                               }}
                               className="border border-error text-error px-6 py-2 font-label-md text-label-md hover:bg-error/10 transition-colors md:ml-auto"
                             >
-                              Hủy Đơn
+                              {t('orders.cancelOrder')}
                             </button>
                           )}
                         </div>
@@ -186,7 +197,7 @@ export default function PurchaseHistory() {
                 <button className="w-10 h-10 flex items-center justify-center border border-outline hover:bg-surface-container-high">
                   <span className="material-symbols-outlined">chevron_left</span>
                 </button>
-                <span className="font-label-md text-label-md px-4">Trang 1 / 1</span>
+                <span className="font-label-md text-label-md px-4">{t('orders.pageLabel')} 1 / 1</span>
                 <button className="w-10 h-10 flex items-center justify-center border border-outline hover:bg-surface-container-high">
                   <span className="material-symbols-outlined">chevron_right</span>
                 </button>
@@ -203,9 +214,9 @@ export default function PurchaseHistory() {
             <div className="flex justify-between items-center border-b border-outline pb-3 mb-4">
               <h3 className="font-headline-md text-headline-md text-error flex items-center gap-2">
                 <span className="material-symbols-outlined">cancel</span>
-                Hủy Đơn Hàng #{cancellingOrder.order_code}
+                {t('orders.modalCancelTitle')} #{cancellingOrder.order_code}
               </h3>
-              <button 
+              <button
                 onClick={() => {
                   setShowCancelModal(false);
                   setCancellingOrder(null);
@@ -216,19 +227,19 @@ export default function PurchaseHistory() {
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
-            
+
             <form onSubmit={handleCancelOrderSubmit} className="space-y-4">
               <p className="text-sm text-on-surface-variant leading-relaxed">
-                Vui lòng chọn lý do hủy đơn hàng này. Quyết định hủy đơn là không thể hoàn tác.
+                {t('orders.cancelInstructions')}
               </p>
-              
+
               <div className="space-y-2.5">
                 {[
-                  'Tôi muốn thay đổi kích thước/màu sắc hoặc sản phẩm khác',
-                  'Đơn đặt hàng bị trùng lặp',
-                  'Thời gian chế tác/chờ đợi quá lâu',
-                  'Tôi không có nhu cầu mua nữa',
-                  'Khác'
+                  t('orders.reason1'),
+                  t('orders.reason2'),
+                  t('orders.reason3'),
+                  t('orders.reason4'),
+                  t('orders.reasonOther')
                 ].map((reasonOption) => (
                   <label key={reasonOption} className="flex items-center gap-3 cursor-pointer p-2.5 rounded-lg border border-outline/30 hover:bg-surface-container transition">
                     <input
@@ -244,16 +255,16 @@ export default function PurchaseHistory() {
                 ))}
               </div>
 
-              {cancelReason === 'Khác' && (
+              {cancelReason === t('orders.reasonOther') && (
                 <div className="space-y-1.5 mt-2">
-                  <label className="text-xs font-bold text-on-surface-variant" htmlFor="custom-reason">Lý do cụ thể</label>
+                  <label className="text-xs font-bold text-on-surface-variant" htmlFor="custom-reason">{t('orders.specificReason')}</label>
                   <textarea
                     id="custom-reason"
                     required
                     value={customReason}
                     onChange={(e) => setCustomReason(e.target.value)}
                     rows={3}
-                    placeholder="Vui lòng cho chúng tôi biết lý do chi tiết..."
+                    placeholder={t('orders.reasonPlaceholder')}
                     className="w-full bg-transparent border border-outline focus:ring-1 focus:ring-primary p-2.5 text-sm"
                   />
                 </div>
@@ -269,13 +280,13 @@ export default function PurchaseHistory() {
                   }}
                   className="px-5 py-2.5 border border-outline hover:bg-surface-container transition text-sm font-label-md"
                 >
-                  Quay lại
+                  {t('orders.btnBack')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2.5 bg-error text-white hover:bg-error/90 transition text-sm font-label-md"
                 >
-                  Xác nhận hủy
+                  {t('orders.btnConfirmCancel')}
                 </button>
               </div>
             </form>
@@ -290,9 +301,9 @@ export default function PurchaseHistory() {
             <div className="flex justify-between items-center border-b border-outline pb-3 mb-4">
               <h3 className="font-headline-md text-headline-md text-primary flex items-center gap-2">
                 <span className="material-symbols-outlined">receipt_long</span>
-                Chi Tiết Đơn Hàng #{selectedOrderDetails.order_code}
+                {t('orders.modalDetailTitle')} #{selectedOrderDetails.order_code}
               </h3>
-              <button 
+              <button
                 onClick={() => {
                   setShowDetailsModal(false);
                   setSelectedOrderDetails(null);
@@ -307,34 +318,34 @@ export default function PurchaseHistory() {
               {/* Order Status Section */}
               <div className="grid grid-cols-2 gap-4 bg-surface-container p-4 rounded-xl border border-outline/30">
                 <div>
-                  <span className="text-xs text-on-surface-variant font-label-md">Trạng thái đơn hàng</span>
+                  <span className="text-xs text-on-surface-variant font-label-md">{t('orders.statusLabel')}</span>
                   <p className="font-bold mt-1 text-primary">
-                    {selectedOrderDetails.order_status === 'pending' && 'Chờ xử lý'}
-                    {selectedOrderDetails.order_status === 'confirmed' && 'Đang xử lý / Chế tác'}
-                    {selectedOrderDetails.order_status === 'shipping' && 'Đang vận chuyển'}
-                    {selectedOrderDetails.order_status === 'completed' && 'Đã hoàn thành'}
-                    {selectedOrderDetails.order_status === 'cancelled' && 'Đã hủy đơn'}
+                    {selectedOrderDetails.order_status === 'pending' && t('orders.statusPending')}
+                    {selectedOrderDetails.order_status === 'confirmed' && t('orders.statusConfirmed')}
+                    {selectedOrderDetails.order_status === 'shipping' && t('orders.statusShipping')}
+                    {selectedOrderDetails.order_status === 'completed' && t('orders.statusCompleted')}
+                    {selectedOrderDetails.order_status === 'cancelled' && t('orders.statusCancelled')}
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs text-on-surface-variant font-label-md">Trạng thái thanh toán</span>
+                  <span className="text-xs text-on-surface-variant font-label-md">{t('orders.paymentLabel')}</span>
                   <p className="font-bold mt-1 text-secondary">
-                    {selectedOrderDetails.payment_status === 'paid' ? 'Đã thanh toán' : selectedOrderDetails.payment_status === 'failed' ? 'Thanh toán lỗi' : 'Chưa thanh toán'}
+                    {selectedOrderDetails.payment_status === 'paid' ? t('orders.paymentPaid') : selectedOrderDetails.payment_status === 'failed' ? t('orders.paymentFailed') : t('orders.paymentUnpaid')}
                   </p>
                 </div>
               </div>
 
               {/* Delivery Details */}
               <div className="space-y-2">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-secondary">Thông tin giao hàng</h4>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-secondary">{t('orders.receiverInfo')}</h4>
                 <div className="border border-outline/30 rounded-xl p-4 space-y-2 bg-surface-container-low">
-                  <p><strong className="text-on-surface-variant">Người nhận:</strong> {selectedOrderDetails.receiver_name}</p>
-                  <p><strong className="text-on-surface-variant">Số điện thoại:</strong> {selectedOrderDetails.receiver_phone}</p>
-                  <p><strong className="text-on-surface-variant">Địa chỉ:</strong> {selectedOrderDetails.receiver_address}</p>
-                  <p><strong className="text-on-surface-variant">Phương thức thanh toán:</strong> {selectedOrderDetails.payment_method === 'bank' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)'}</p>
+                  <p><strong className="text-on-surface-variant">{t('orders.receiverName')}</strong> {selectedOrderDetails.receiver_name}</p>
+                  <p><strong className="text-on-surface-variant">{t('orders.receiverPhone')}</strong> {selectedOrderDetails.receiver_phone}</p>
+                  <p><strong className="text-on-surface-variant">{t('orders.receiverAddress')}</strong> {selectedOrderDetails.receiver_address}</p>
+                  <p><strong className="text-on-surface-variant">{t('orders.paymentMethod')}</strong> {selectedOrderDetails.payment_method === 'bank' ? t('orders.paymentBank') : t('orders.paymentCod')}</p>
                   {selectedOrderDetails.note && (
                     <p className="italic text-on-surface-variant bg-surface/50 p-2.5 border-l-2 border-primary mt-2">
-                      <strong>Ghi chú:</strong> {selectedOrderDetails.note}
+                      <strong>{t('orders.notes')}</strong> {selectedOrderDetails.note}
                     </p>
                   )}
                 </div>
@@ -342,7 +353,7 @@ export default function PurchaseHistory() {
 
               {/* Products List */}
               <div className="space-y-2">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-secondary">Danh sách sản phẩm</h4>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-secondary">{t('orders.productList')}</h4>
                 <div className="border border-outline/30 rounded-xl divide-y divide-outline/20 overflow-hidden">
                   {selectedOrderDetails.items && selectedOrderDetails.items.map((item) => (
                     <div key={item.id} className="flex gap-4 items-center p-4 bg-surface-container-lowest">
@@ -352,10 +363,10 @@ export default function PurchaseHistory() {
                       <div className="flex-1">
                         <h5 className="font-bold text-on-surface">{item.product_name}</h5>
                         <p className="text-xs text-on-surface-variant mt-0.5">
-                          {item.material && `Chất liệu: ${item.material} | `}{item.size && `Cỡ: ${item.size} | `}Số lượng: {item.quantity} × {parseFloat(item.price).toLocaleString('vi-VN')}₫
+                          {item.material && `${t('orders.material')} ${item.material} | `}{item.size && `${t('orders.size')} ${item.size} | `}{t('orders.quantity')} {item.quantity} × {parseFloat(item.price).toLocaleString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}₫
                         </p>
                       </div>
-                      <span className="font-bold text-primary">{(parseFloat(item.price) * item.quantity).toLocaleString('vi-VN')}₫</span>
+                      <span className="font-bold text-primary">{(parseFloat(item.price) * item.quantity).toLocaleString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}₫</span>
                     </div>
                   ))}
                 </div>
@@ -363,9 +374,9 @@ export default function PurchaseHistory() {
 
               {/* Total Section */}
               <div className="flex justify-between items-center pt-4 border-t border-outline text-base">
-                <span className="font-bold text-on-surface">Tổng cộng:</span>
+                <span className="font-bold text-on-surface">{t('orders.total')}</span>
                 <span className="font-display-lg text-lg text-primary font-bold">
-                  {parseFloat(selectedOrderDetails.total_amount).toLocaleString('vi-VN')}₫
+                  {parseFloat(selectedOrderDetails.total_amount).toLocaleString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}₫
                 </span>
               </div>
             </div>
@@ -379,7 +390,7 @@ export default function PurchaseHistory() {
                 }}
                 className="px-6 py-2 bg-inverse-surface text-secondary-fixed hover:opacity-90 transition text-sm font-label-md uppercase tracking-wider"
               >
-                Đóng
+                {t('orders.btnClose')}
               </button>
             </div>
           </div>
@@ -393,9 +404,9 @@ export default function PurchaseHistory() {
             <div className="flex justify-between items-center border-b border-outline pb-3 mb-4">
               <h3 className="font-headline-md text-headline-md text-primary flex items-center gap-2">
                 <span className="material-symbols-outlined">help</span>
-                Yêu Cầu Hỗ Trợ Đơn #{supportingOrder.order_code}
+                {t('orders.modalSupportTitle')} #{supportingOrder.order_code}
               </h3>
-              <button 
+              <button
                 onClick={() => {
                   setShowSupportModal(false);
                   setSupportingOrder(null);
@@ -409,14 +420,14 @@ export default function PurchaseHistory() {
 
             <form onSubmit={handleSupportSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-on-surface-variant" htmlFor="support-message">Nội dung cần hỗ trợ</label>
+                <label className="text-xs font-bold text-on-surface-variant" htmlFor="support-message">{t('orders.supportMessageLabel')}</label>
                 <textarea
                   id="support-message"
                   required
                   value={supportMessage}
                   onChange={(e) => setSupportMessage(e.target.value)}
                   rows={4}
-                  placeholder="Vui lòng điền chi tiết thắc mắc về đơn đặt may, thời gian hoàn thiện hoặc yêu cầu đổi trả của bạn..."
+                  placeholder={t('orders.supportPlaceholder')}
                   className="w-full bg-transparent border border-outline focus:ring-1 focus:ring-primary p-2.5 text-sm"
                 />
               </div>
@@ -431,14 +442,14 @@ export default function PurchaseHistory() {
                   }}
                   className="px-5 py-2.5 border border-outline hover:bg-surface-container transition text-sm font-label-md"
                 >
-                  Hủy bỏ
+                  {t('orders.btnCancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submittingSupport}
                   className="px-5 py-2.5 bg-primary text-on-primary hover:opacity-90 disabled:opacity-50 transition text-sm font-label-md"
                 >
-                  {submittingSupport ? 'Đang gửi...' : 'Gửi yêu cầu'}
+                  {submittingSupport ? t('orders.btnSending') : t('orders.btnSendSupport')}
                 </button>
               </div>
             </form>

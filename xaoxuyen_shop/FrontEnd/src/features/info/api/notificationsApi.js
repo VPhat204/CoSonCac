@@ -12,6 +12,10 @@ const KEY_MAP = {
   systemAlerts: 'notif_system_alerts',
   emailDigest:  'notif_email_digest',
   smsNotif:     'notif_sms',
+  profilePublic:  'priv_profile_public',
+  activityLog:    'priv_activity_log',
+  dataCollection: 'priv_data_collection',
+  thirdParty:     'priv_third_party',
 };
 
 // Lấy cài đặt thông báo từ DB và chuyển về camelCase FE
@@ -31,6 +35,24 @@ export const getNotificationSettings = async () => {
 export const updateNotificationSetting = (feKey, value) => {
   const dbKey = KEY_MAP[feKey];
   if (!dbKey) return Promise.reject(new Error(`Invalid notification key: ${feKey}`));
+  return api.put('/settings', { [dbKey]: value ? 1 : 0 });
+};
+
+// Lấy cài đặt quyền riêng tư từ DB và chuyển về camelCase FE
+export const getPrivacySettings = async () => {
+  const data = await api.get('/settings');
+  return {
+    profilePublic:  Boolean(data.priv_profile_public),
+    activityLog:    Boolean(data.priv_activity_log),
+    dataCollection: Boolean(data.priv_data_collection),
+    thirdParty:     Boolean(data.priv_third_party),
+  };
+};
+
+// Cập nhật một trường quyền riêng tư
+export const updatePrivacySetting = (feKey, value) => {
+  const dbKey = KEY_MAP[feKey];
+  if (!dbKey) return Promise.reject(new Error(`Invalid privacy key: ${feKey}`));
   return api.put('/settings', { [dbKey]: value ? 1 : 0 });
 };
 

@@ -2,8 +2,10 @@ import React from 'react';
 import MotifDivider from '../../../components/MotifDivider';
 import Sidebar from '../../../components/Sidebar';
 import { useUserProfile } from '../hooks/useUserProfile';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 export default function UserProfile() {
+  const { t } = useTranslation();
   const {
     name,
     setName,
@@ -28,7 +30,9 @@ export default function UserProfile() {
   if (profileLoading) {
     return (
       <div className="min-h-screen bg-background text-on-surface font-body-md flex items-center justify-center">
-        <p className="font-headline-md text-primary">Đang tải thông tin hồ sơ...</p>
+        <p className="font-headline-md text-primary">
+          {t('profile.loading')}
+        </p>
       </div>
     );
   }
@@ -47,8 +51,12 @@ export default function UserProfile() {
             <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-primary/20 pointer-events-none"></div>
 
             <header className="mb-12 text-center relative">
-              <h1 className="font-display-lg text-display-lg text-primary mb-2 font-bold">Hồ Sơ Nghệ Sĩ</h1>
-              <p className="font-body-md text-on-surface-variant italic">Gìn giữ bản sắc qua từng thông tin cá nhân.</p>
+              <h1 className="font-display-lg text-display-lg text-primary mb-2 font-bold">
+                {t('profile.title')}
+              </h1>
+              <p className="font-body-md text-on-surface-variant italic">
+                {t('profile.subtitle')}
+              </p>
               <MotifDivider icon="star" />
             </header>
 
@@ -80,14 +88,16 @@ export default function UserProfile() {
                     className="hidden" 
                   />
                 </div>
-                <p className="font-label-md text-xs text-on-surface-variant uppercase tracking-widest font-bold">Ảnh Đại Diện</p>
+                <p className="font-label-md text-xs text-on-surface-variant uppercase tracking-widest font-bold">
+                  {t('profile.avatar')}
+                </p>
               </div>
 
               {/* Personal Information Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
                 <div className="flex flex-col group">
                   <label className="text-[10px] uppercase font-bold text-on-surface-variant group-focus-within:text-primary transition-colors tracking-wide">
-                    Họ và tên
+                    {t('profile.fullName')}
                   </label>
                   <input 
                     className="input-scroll font-body-md w-full bg-transparent border-0 border-b border-on-background py-2 px-0 text-sm focus:ring-0 focus:border-primary transition-all" 
@@ -99,7 +109,7 @@ export default function UserProfile() {
 
                 <div className="flex flex-col group">
                   <label className="text-[10px] uppercase font-bold text-on-surface-variant group-focus-within:text-primary transition-colors tracking-wide">
-                    Hộp thư điện tử (Email)
+                    {t('profile.email')}
                   </label>
                   <input 
                     className="input-scroll font-body-md w-full bg-transparent border-0 border-b border-on-background py-2 px-0 text-sm focus:ring-0 focus:border-primary transition-all" 
@@ -111,7 +121,7 @@ export default function UserProfile() {
 
                 <div className="flex flex-col group">
                   <label className="text-[10px] uppercase font-bold text-on-surface-variant group-focus-within:text-primary transition-colors tracking-wide">
-                    Số điện thoại liên lạc
+                    {t('profile.phone')}
                   </label>
                   <input 
                     className="input-scroll font-body-md w-full bg-transparent border-0 border-b border-on-background py-2 px-0 text-sm focus:ring-0 focus:border-primary transition-all" 
@@ -123,7 +133,7 @@ export default function UserProfile() {
 
                 <div className="flex flex-col group">
                   <label className="text-[10px] uppercase font-bold text-on-surface-variant group-focus-within:text-primary transition-colors tracking-wide">
-                    Ngày tháng năm sinh
+                    {t('profile.birthdate')}
                   </label>
                   <input 
                     className="input-scroll font-body-md w-full bg-transparent border-0 border-b border-on-background py-2 px-0 text-sm focus:ring-0 focus:border-primary transition-all cursor-pointer" 
@@ -135,7 +145,7 @@ export default function UserProfile() {
 
                 <div className="flex flex-col md:col-span-2 group">
                   <label className="text-[10px] uppercase font-bold text-on-surface-variant group-focus-within:text-primary transition-colors tracking-wide">
-                    Địa chỉ thường trú (Địa chỉ giao hàng mặc định)
+                    {t('profile.address')}
                   </label>
                   <input 
                     className="input-scroll font-body-md w-full bg-transparent border-0 border-b border-on-background py-2 px-0 text-sm focus:ring-0 focus:border-primary transition-all" 
@@ -148,13 +158,13 @@ export default function UserProfile() {
                 {/* Gender (Interactive select cards) */}
                 <div className="flex flex-col md:col-span-2">
                   <label className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider mb-3">
-                    Giới tính nghệ sĩ
+                    {t('profile.gender')}
                   </label>
                   <div className="grid grid-cols-3 gap-4">
                     {[
-                      { value: 'male', label: 'Nam', icon: 'male' },
-                      { value: 'female', label: 'Nữ', icon: 'female' },
-                      { value: 'other', label: 'Khác', icon: 'transgender' }
+                      { value: 'male', label: t('profile.male'), icon: 'male' },
+                      { value: 'female', label: t('profile.female'), icon: 'female' },
+                      { value: 'other', label: t('profile.other'), icon: 'transgender' }
                     ].map(g => (
                       <button
                         key={g.value}
@@ -182,13 +192,13 @@ export default function UserProfile() {
                   className="px-8 py-3.5 border border-on-background text-primary font-label-md text-xs uppercase tracking-widest hover:bg-surface-container-high transition-all active:scale-97 font-bold" 
                   type="button"
                 >
-                  Hủy thay đổi
+                  {t('profile.cancel')}
                 </button>
                 <button 
                   className="btn-primary px-10 py-3.5 font-label-md text-xs uppercase tracking-widest hover:shadow-lg active:scale-97 transition-all font-bold" 
                   type="submit"
                 >
-                  Lưu thông tin
+                  {t('profile.save')}
                 </button>
               </div>
             </form>

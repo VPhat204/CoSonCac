@@ -12,14 +12,10 @@ export default function OrderManagement() {
     loading,
     filter,
     setFilter,
-    loadOrders,
     updateStatus,
     sendOrderEmailNotification
   } = useAdminOrders();
 
-  const deleteOrder = (orderId) => {
-    message.warning("Xóa đơn hàng hiện tại bị vô hiệu hóa vì lý do lưu trữ tài chính.");
-  };
 
   const handlePrintInvoice = (order) => {
     if (!order) return;

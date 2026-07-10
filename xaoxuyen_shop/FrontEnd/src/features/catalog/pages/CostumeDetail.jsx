@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCostumeDetail } from '../hooks/useCostumeDetail';
+import { useTranslation } from '../../../hooks/useTranslation';
 import message from '../../../utils/message';
 
 export default function CostumeDetail() {
+  const { t, lang } = useTranslation();
   const navigate = useNavigate();
   const {
-    id,
     product,
     loading,
     selectedSize,
@@ -14,7 +15,6 @@ export default function CostumeDetail() {
     quantity,
     setQuantity,
     showToast,
-    setShowToast,
     isFavorite,
     reviews,
     newRating,
@@ -33,11 +33,10 @@ export default function CostumeDetail() {
     const stars = [];
     for (let i = 1; i <= 5; i++) {
       stars.push(
-        <span 
-          key={i} 
-          className={`material-symbols-outlined text-sm ${
-            i <= num ? 'text-secondary' : 'text-outline/45'
-          }`}
+        <span
+          key={i}
+          className={`material-symbols-outlined text-sm ${i <= num ? 'text-secondary' : 'text-outline/45'
+            }`}
           style={{ fontVariationSettings: i <= num ? "'FILL' 1" : "'FILL' 0" }}
         >
           star
@@ -58,7 +57,7 @@ export default function CostumeDetail() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <span className="material-symbols-outlined text-5xl text-primary animate-spin mb-4 block">sync</span>
-          <p className="font-headline-md text-headline-md text-primary">Đang liên kết thư viện cổ phong...</p>
+          <p className="font-headline-md text-headline-md text-primary">{t('catalog.loadingDetail')}</p>
         </div>
       </div>
     );
@@ -69,9 +68,9 @@ export default function CostumeDetail() {
       <div className="min-h-screen bg-background flex items-center justify-center p-12 text-center">
         <div>
           <span className="material-symbols-outlined text-6xl text-outline mb-4 block">explore_off</span>
-          <h2 className="font-headline-lg text-primary mb-4">Không tìm thấy bảo vật</h2>
-          <p className="text-on-surface-variant mb-6">Sản phẩm này không tồn tại hoặc đã được cất giữ vào kho lưu trữ bí mật.</p>
-          <Link to="/costumes" className="bg-primary text-white font-label-md uppercase tracking-wider px-6 py-3 hover:bg-primary-container transition-colors">Quay lại bộ sưu tập</Link>
+          <h2 className="font-headline-lg text-primary mb-4">{t('catalog.detailNotFound')}</h2>
+          <p className="text-on-surface-variant mb-6">{t('catalog.detailNotFoundDesc')}</p>
+          <Link to="/costumes" className="bg-primary text-white font-label-md uppercase tracking-wider px-6 py-3 hover:bg-primary-container transition-colors">{t('catalog.backToCatalog')}</Link>
         </div>
       </div>
     );
@@ -89,9 +88,9 @@ export default function CostumeDetail() {
           <div className="fixed bottom-10 right-10 z-50 bg-surface border border-primary/30 shadow-2xl px-6 py-4 flex items-center gap-3 transition-all duration-300">
             <span className="material-symbols-outlined text-secondary">check_circle</span>
             <div className="font-label-md">
-              <p className="font-bold text-sm">Đã thêm bảo vật thành công!</p>
+              <p className="font-bold text-sm">{t('catalog.toastAdded')}</p>
               <Link to="/cart" className="underline text-primary hover:text-secondary transition-colors text-xs">
-                Xem giỏ hàng
+                {t('catalog.toastViewCart')}
               </Link>
             </div>
           </div>
@@ -99,9 +98,9 @@ export default function CostumeDetail() {
 
         {/* Breadcrumbs */}
         <nav className="mb-8 flex items-center gap-2 font-label-md text-on-surface-variant">
-          <Link className="hover:text-primary transition-colors" to="/">Trang chủ</Link>
+          <Link className="hover:text-primary transition-colors" to="/">{t('navHome')}</Link>
           <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-          <Link className="hover:text-primary transition-colors" to="/costumes">Bộ sưu tập</Link>
+          <Link className="hover:text-primary transition-colors" to="/costumes">{t('catalog.breadcrumbCollection')}</Link>
           <span className="material-symbols-outlined text-[14px]">chevron_right</span>
           <span className="text-on-surface">{product.name}</span>
         </nav>
@@ -111,9 +110,9 @@ export default function CostumeDetail() {
           <div className="lg:col-span-7 grid grid-cols-1 gap-4">
             <div className="relative aspect-[3/4] overflow-hidden border border-on-surface-variant/20 bg-surface-container-low group">
               {mainImg.image_url ? (
-                <img 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-                  src={getImageUrl(mainImg.image_url)} 
+                <img
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  src={getImageUrl(mainImg.image_url)}
                   alt={product.name}
                 />
               ) : (
@@ -133,9 +132,9 @@ export default function CostumeDetail() {
               <div className="grid grid-cols-3 gap-4">
                 {childImgs.map((img, index) => (
                   <div key={img.id || index} className="aspect-square border border-on-surface-variant/20 overflow-hidden bg-surface-container-low">
-                    <img 
-                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-500" 
-                      src={getImageUrl(img.image_url)} 
+                    <img
+                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
+                      src={getImageUrl(img.image_url)}
                       alt={`Chi tiết ${index + 1}`}
                     />
                   </div>
@@ -148,16 +147,16 @@ export default function CostumeDetail() {
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-8">
             <div>
               <h1 className="font-display-lg text-display-lg text-on-surface leading-tight mb-2">{product.name}</h1>
-              <p className="font-label-md text-secondary tracking-widest uppercase mb-2">Sưu tầm Di sản {product.category_name || 'Cổ Phong'}</p>
+              <p className="font-label-md text-secondary tracking-widest uppercase mb-2">{t('catalog.heritageCollection')} {product.category_name || 'Cổ Phong'}</p>
               <div className="flex items-center gap-2 mb-4">
                 {renderStars(Math.round(parseFloat(product.rating) || 5))}
                 <span className="text-xs font-label-md text-on-surface-variant">
-                  {product.rating || '5.0'} / 5.0 ({product.reviewCount || 0} đánh giá)
+                  {product.rating || '5.0'} / 5.0 ({product.reviewCount || 0} {t('catalog.reviewsCount')})
                 </span>
               </div>
               <div className="h-[1px] w-12 bg-primary mb-6"></div>
               <p className="font-headline-md text-headline-md text-primary-container">
-                {product.price ? `${parseFloat(product.price).toLocaleString('vi-VN')}đ` : 'Liên hệ'}
+                {product.price ? `${parseFloat(product.price).toLocaleString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}₫` : 'Liên hệ'}
               </p>
             </div>
 
@@ -185,16 +184,15 @@ export default function CostumeDetail() {
             <div className="space-y-4 pt-4">
               {/* Size Selector */}
               <div className="flex flex-wrap gap-3 items-center">
-                <span className="font-label-md text-on-surface-variant text-sm">Kích cỡ:</span>
+                <span className="font-label-md text-on-surface-variant text-sm">{t('catalog.sizeLabel')}</span>
                 {DEFAULT_SIZES.map(size => (
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
-                    className={`px-4 py-1.5 font-label-md border transition-all ${
-                      selectedSize === size
+                    className={`px-4 py-1.5 font-label-md border transition-all ${selectedSize === size
                         ? 'border-primary bg-primary text-white'
                         : 'border-outline hover:border-secondary'
-                    }`}
+                      }`}
                   >
                     {size}
                   </button>
@@ -203,16 +201,16 @@ export default function CostumeDetail() {
 
               {/* Quantity */}
               <div className="flex items-center gap-4">
-                <span className="font-label-md text-on-surface-variant text-sm">Số lượng:</span>
+                <span className="font-label-md text-on-surface-variant text-sm">{t('catalog.quantityLabel')}</span>
                 <div className="flex items-center border border-outline">
-                  <button 
+                  <button
                     onClick={() => setQuantity(q => Math.max(1, q - 1))}
                     className="px-3 py-1 hover:bg-surface-container-high transition-colors"
                   >
                     <span className="material-symbols-outlined text-[18px]">remove</span>
                   </button>
                   <span className="px-4 py-1 font-label-md border-x border-outline">{quantity}</span>
-                  <button 
+                  <button
                     onClick={() => setQuantity(q => q + 1)}
                     className="px-3 py-1 hover:bg-surface-container-high transition-colors"
                   >
@@ -222,28 +220,27 @@ export default function CostumeDetail() {
               </div>
 
               <div className="flex gap-4">
-                <button 
+                <button
                   onClick={handleAddToCart}
                   className="flex-1 py-4 bg-inverse-surface text-secondary-fixed font-label-md flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                 >
                   <span className="material-symbols-outlined">shopping_bag</span>
-                  Thêm vào giỏ hàng
+                  {t('catalog.btnAddToCart')}
                 </button>
-                <button 
+                <button
                   type="button"
                   onClick={handleToggleWishlist}
-                  className={`px-6 border font-label-md flex items-center justify-center transition-colors active:scale-95 ${
-                    isFavorite 
-                      ? 'border-error text-error bg-error/10' 
+                  className={`px-6 border font-label-md flex items-center justify-center transition-colors active:scale-95 ${isFavorite
+                      ? 'border-error text-error bg-error/10'
                       : 'border-outline hover:border-error hover:text-error'
-                  }`}
-                  title={isFavorite ? "Bỏ yêu thích" : "Yêu thích"}
+                    }`}
+                  title={isFavorite ? t('catalog.btnRemoveWishlist') : t('catalog.btnAddToWishlist')}
                 >
                   <span className="material-symbols-outlined" style={{ fontVariationSettings: isFavorite ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
                 </button>
               </div>
-              
-              <button 
+
+              <button
                 onClick={() => {
                   const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
                   if (currentUser.role === 'admin') {
@@ -255,11 +252,11 @@ export default function CostumeDetail() {
                 className="w-full py-4 border border-inverse-surface text-primary font-label-md flex items-center justify-center gap-2 hover:bg-surface-container-low transition-colors"
               >
                 <span className="material-symbols-outlined">straighten</span>
-                Yêu cầu đo may riêng
+                {t('catalog.btnBespokeTailoring')}
               </button>
-              
+
               {product.estimated_time && (
-                <p className="text-center font-label-md text-on-surface-variant/60">Thời gian chế tác: {product.estimated_time}</p>
+                <p className="text-center font-label-md text-on-surface-variant/60">{t('catalog.estimatedTimeLabel')} {product.estimated_time}</p>
               )}
             </div>
 
@@ -267,7 +264,7 @@ export default function CostumeDetail() {
             <div className="border-t border-on-surface-variant/20 pt-6 space-y-6">
               <details className="group" open>
                 <summary className="flex justify-between items-center cursor-pointer list-none font-label-md text-on-surface">
-                  TAY NGHỀ THỦ CÔNG
+                  {t('catalog.craftsmanshipTitle')}
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="pt-4 font-body-md text-on-surface-variant space-y-2 break-words whitespace-pre-wrap">
@@ -277,18 +274,18 @@ export default function CostumeDetail() {
 
               <details className="group">
                 <summary className="flex justify-between items-center cursor-pointer list-none font-label-md text-on-surface">
-                  CHẤT LIỆU &amp; BẢO QUẢN
+                  {t('catalog.materialsCareTitle')}
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="pt-4 font-body-md text-on-surface-variant space-y-2 break-words whitespace-pre-wrap">
-                  <p><strong>Chất liệu chính:</strong> {product.material || "Vải gấm cao cấp kết hợp lụa tơ tằm cổ."}</p>
-                  <p><strong>Bảo quản:</strong> {product.care || "Chỉ giặt khô chuyên nghiệp. Bảo quản trong điều kiện độ ẩm ổn định, tránh ánh sáng trực tiếp để giữ màu thêu sắc sảo."}</p>
+                  <p><strong>{t('catalog.mainMaterialLabel')}</strong> {product.material || "Vải gấm cao cấp kết hợp lụa tơ tằm cổ."}</p>
+                  <p><strong>{t('catalog.careLabel')}</strong> {product.care || "Chỉ giặt khô chuyên nghiệp. Bảo quản trong điều kiện độ ẩm ổn định, tránh ánh sáng trực tiếp để giữ màu thêu sắc sảo."}</p>
                 </div>
               </details>
 
               <details className="group">
                 <summary className="flex justify-between items-center cursor-pointer list-none font-label-md text-on-surface">
-                  VAI DIỄN &amp; PHÙ HỢP
+                  {t('catalog.rolesSuitabilityTitle')}
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="pt-4 font-body-md text-on-surface-variant space-y-2 break-words whitespace-pre-wrap">
@@ -298,7 +295,7 @@ export default function CostumeDetail() {
 
               <details className="group">
                 <summary className="flex justify-between items-center cursor-pointer list-none font-label-md text-on-surface">
-                  ĐÁNH GIÁ TỪ KHÁCH HÀNG ({reviews.length})
+                  {t('catalog.reviewsTitle').replace('{count}', reviews.length)}
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="pt-4 space-y-6">
@@ -307,26 +304,26 @@ export default function CostumeDetail() {
                     {reviews.map((rev) => (
                       <div key={rev.id} className="border-b border-outline-variant/30 pb-3 last:border-0 text-left">
                         <div className="flex justify-between items-center mb-1">
-                          <span className="font-bold text-xs">{rev.user_name || 'Khách ẩn danh'}</span>
+                          <span className="font-bold text-xs">{rev.user_name || t('catalog.anonymousUser')}</span>
                           {renderStars(rev.rating)}
                         </div>
                         {rev.comment && <p className="text-xs text-on-surface-variant italic break-words whitespace-pre-wrap">"{rev.comment}"</p>}
                         <span className="text-[9px] text-on-surface-variant/50 block mt-1">
-                          {new Date(rev.created_at).toLocaleDateString('vi-VN')}
+                          {new Date(rev.created_at).toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-US' : 'vi-VN')}
                         </span>
                       </div>
                     ))}
                     {reviews.length === 0 && (
-                      <p className="text-xs text-on-surface-variant italic text-center py-4">Chưa có đánh giá nào cho bảo vật này.</p>
+                      <p className="text-xs text-on-surface-variant italic text-center py-4">{t('catalog.noReviews')}</p>
                     )}
                   </div>
 
                   {/* Add Review Form */}
                   <form onSubmit={handleSubmitReview} className="border-t border-outline/20 pt-4 space-y-3 text-left">
-                    <h4 className="font-bold text-xs text-primary">Gửi đánh giá của bạn</h4>
-                    
+                    <h4 className="font-bold text-xs text-primary">{t('catalog.submitReviewHeader')}</h4>
+
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-label-md text-on-surface-variant">Chọn số sao:</span>
+                      <span className="text-xs font-label-md text-on-surface-variant">{t('catalog.selectStarsLabel')}</span>
                       <div className="flex gap-1">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <button
@@ -335,7 +332,7 @@ export default function CostumeDetail() {
                             onClick={() => setNewRating(star)}
                             className="focus:outline-none"
                           >
-                            <span 
+                            <span
                               className="material-symbols-outlined text-base text-secondary"
                               style={{ fontVariationSettings: star <= newRating ? "'FILL' 1" : "'FILL' 0" }}
                             >
@@ -351,7 +348,7 @@ export default function CostumeDetail() {
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
                       rows={2}
-                      placeholder="Chia sẻ trải nghiệm của bạn về chất thêu, lụa và phom dáng..."
+                      placeholder={t('catalog.reviewPlaceholder')}
                       className="w-full bg-transparent border border-outline-variant/50 focus:ring-1 focus:ring-primary p-2 text-xs"
                     />
 
@@ -360,7 +357,7 @@ export default function CostumeDetail() {
                       disabled={submittingReview}
                       className="bg-primary text-secondary-fixed text-xs font-label-md uppercase tracking-wider py-2 px-4 hover:bg-primary-container disabled:opacity-50 transition-colors"
                     >
-                      {submittingReview ? 'Đang gửi...' : 'Gửi đánh giá'}
+                      {submittingReview ? t('catalog.btnReviewSubmitting') : t('catalog.btnSubmitReview')}
                     </button>
                   </form>
                 </div>
@@ -377,21 +374,21 @@ export default function CostumeDetail() {
         {/* Heritage Section */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center py-12">
           <div className="order-2 md:order-1">
-            <h2 className="font-headline-lg text-headline-lg mb-6">Di Sản Được Dệt Nên Trên Tơ Lụa</h2>
+            <h2 className="font-headline-lg text-headline-lg mb-6">{t('catalog.heritageHistoryTitle')}</h2>
             <p className="font-body-lg text-body-lg mb-6 leading-relaxed">
-              Tại Cổ Phong Các, chúng tôi không chỉ tạo ra trang phục; chúng tôi bảo tồn ngôn ngữ hình ảnh của lịch sử Việt Nam. Mỗi bảo vật đều mang trong mình hơi thở thời đại và tâm huyết chắp cánh của các nghệ nhân truyền thừa nghệ thuật dân tộc.
+              {t('catalog.heritageHistoryDesc')}
             </p>
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 border border-secondary flex items-center justify-center">
                 <span className="material-symbols-outlined text-secondary">verified</span>
               </div>
-              <p className="font-label-md uppercase tracking-tighter">Sản xuất thủ công được chứng nhận</p>
+              <p className="font-label-md uppercase tracking-tighter">{t('catalog.artisanCertifiedLabel')}</p>
             </div>
           </div>
           <div className="order-1 md:order-2 aspect-video bg-surface-container overflow-hidden border border-on-surface-variant/20 relative">
-            <img 
-              className="w-full h-full object-cover" 
-              src="https://images.unsplash.com/photo-1606744824163-985d376605aa?q=80&w=600&auto=format&fit=crop" 
+            <img
+              className="w-full h-full object-cover"
+              src="https://images.unsplash.com/photo-1606744824163-985d376605aa?q=80&w=600&auto=format&fit=crop"
               alt="Xưởng chế tác truyền thống"
             />
           </div>

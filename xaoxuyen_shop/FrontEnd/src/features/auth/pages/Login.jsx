@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLogin } from '../hooks/useLogin';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 export default function Login() {
+  const { t, lang, setLang } = useTranslation();
   const {
     identity, setIdentity,
     password, setPassword,
@@ -18,13 +20,48 @@ export default function Login() {
     <div className="min-h-screen bg-background text-on-surface font-body-md relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(98,130,255,0.20),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(45,212,191,0.22),_transparent_38%)]" />
       <div className="relative min-h-screen flex items-center justify-center px-margin-mobile py-10 md:px-margin-desktop">
+        {/* Back to Home Link */}
         <Link
           className="absolute top-6 left-6 md:left-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-container/80 px-3 py-2 text-[11px] uppercase tracking-[0.28em] text-on-surface-variant backdrop-blur hover:text-primary transition-colors"
           to="/"
         >
           <span className="material-symbols-outlined text-base">arrow_back</span>
-          Về trang chủ
+          {t('auth.backToHome')}
         </Link>
+
+        {/* Floating Language Selector */}
+        <div className="absolute top-6 right-6 md:right-8 flex items-center gap-2">
+          <button
+            onClick={() => setLang('vi')}
+            className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border transition-all ${
+              lang === 'vi'
+                ? 'border-primary bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--primary-rgb),0.15)]'
+                : 'border-white/10 bg-surface-container/85 text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            VI
+          </button>
+          <button
+            onClick={() => setLang('en')}
+            className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border transition-all ${
+              lang === 'en'
+                ? 'border-primary bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--primary-rgb),0.15)]'
+                : 'border-white/10 bg-surface-container/85 text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            EN
+          </button>
+          <button
+            onClick={() => setLang('zh')}
+            className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border transition-all ${
+              lang === 'zh'
+                ? 'border-primary bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--primary-rgb),0.15)]'
+                : 'border-white/10 bg-surface-container/85 text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            ZH
+          </button>
+        </div>
 
         <main className="w-full max-w-6xl overflow-hidden rounded-[32px] border border-white/10 bg-surface-container/70 shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl">
           <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
@@ -32,22 +69,22 @@ export default function Login() {
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.24),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(255,255,255,0.14),_transparent_36%)]" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#07111c] via-[#07111c]/55 to-transparent" />
               <div className="relative z-10 p-12 xl:p-14">
-                <div className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.35em] text-white">
-                  Bảo tồn di sản
+                <div className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.35em] text-white font-bold">
+                  {t('auth.heritagePreservation')}
                 </div>
                 <h1 className="mt-6 font-display-lg text-4xl font-semibold leading-tight text-white">
-                  Trở lại để tiếp nối vẻ đẹp truyền thống
+                  {t('auth.introTitle')}
                 </h1>
                 <p className="mt-4 max-w-md text-sm leading-7 text-white/80">
-                  Khám phá các bộ phục trang cổ, theo dõi đơn hàng và kết nối với cộng đồng nghệ nhân trong một không gian tinh tế.
+                  {t('auth.introDesc')}
                 </p>
                 <div className="mt-8 flex items-center gap-3 text-sm text-white/80">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 font-bold">
                     <span className="material-symbols-outlined">verified</span>
                   </div>
                   <div>
-                    <p className="font-semibold text-white">Đăng nhập an toàn</p>
-                    <p>Quyền riêng tư và bảo mật luôn được ưu tiên.</p>
+                    <p className="font-semibold text-white">{t('auth.secureLogin')}</p>
+                    <p>{t('auth.secureDesc')}</p>
                   </div>
                 </div>
               </div>
@@ -63,17 +100,16 @@ export default function Login() {
                       <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-lg shadow-primary/10">
                         <span className="material-symbols-outlined text-3xl">verified_user</span>
                       </div>
-                      <h2 className="font-display-lg text-3xl font-semibold text-on-surface">Xác Thực 2 Bước</h2>
+                      <h2 className="font-display-lg text-3xl font-semibold text-on-surface">{t('auth.twoFATitle')}</h2>
                       <p className="mt-3 text-sm leading-6 text-on-surface-variant">
-                        Mã OTP đã được gửi đến <strong>{otpEmail}</strong>.
-                        Vui lòng kiểm tra hộp thư.
+                        {t('auth.twoFADesc').replace('{email}', otpEmail)}
                       </p>
                     </div>
 
                     <form className="space-y-5" onSubmit={handleVerifyOTP}>
                       <div className="space-y-2">
                         <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant">
-                          Mã OTP (6 chữ số)
+                          {t('auth.otpLabel')}
                         </label>
                         <div className="relative">
                           <input
@@ -95,7 +131,7 @@ export default function Login() {
                         className="w-full rounded-2xl bg-gradient-to-r from-primary to-secondary px-4 py-3.5 font-label-md text-xs uppercase tracking-[0.3em] text-on-primary shadow-lg shadow-primary/20 transition hover:opacity-90 disabled:opacity-60 flex items-center justify-center gap-2"
                       >
                         {otpLoading && <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>}
-                        {otpLoading ? 'Đang xác nhận...' : 'Xác Nhận OTP'}
+                        {otpLoading ? t('auth.confirmingOtp') : t('auth.confirmOtp')}
                       </button>
 
                       <div className="text-center">
@@ -104,7 +140,7 @@ export default function Login() {
                           onClick={cancelOtp}
                           className="font-body-md text-sm text-on-surface-variant hover:text-primary underline"
                         >
-                          ⇐ Quay lại đăng nhập
+                          {t('auth.backToLogin')}
                         </button>
                       </div>
                     </form>
@@ -116,16 +152,16 @@ export default function Login() {
                       <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-lg shadow-primary/10">
                         <span className="material-symbols-outlined text-3xl">lock_open</span>
                       </div>
-                      <h2 className="font-display-lg text-3xl font-semibold text-on-surface">Đăng nhập</h2>
+                      <h2 className="font-display-lg text-3xl font-semibold text-on-surface">{t('auth.loginTitle')}</h2>
                       <p className="mt-3 text-sm leading-6 text-on-surface-variant">
-                        Chào mừng bạn quay lại với Cổ Phong Các.
+                        {t('auth.welcomeBack')}
                       </p>
                     </div>
 
                     <form className="space-y-5" onSubmit={handleSubmit}>
                       <div className="space-y-2">
                         <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="identity">
-                          Email hoặc số điện thoại
+                          {t('auth.emailPhoneLabel')}
                         </label>
                         <div className="relative">
                           <input
@@ -134,7 +170,7 @@ export default function Login() {
                             type="text"
                             value={identity}
                             onChange={e => setIdentity(e.target.value)}
-                            placeholder="admin@cosoncac.com hoặc số điện thoại"
+                            placeholder={t('auth.emailPhonePlaceholder')}
                             className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 pr-12 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
                           />
                           <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/70">person</span>
@@ -144,10 +180,10 @@ export default function Login() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <label className="font-label-md text-[11px] uppercase tracking-[0.28em] text-on-surface-variant" htmlFor="password">
-                            Mật khẩu
+                            {t('auth.passwordLabel')}
                           </label>
                           <Link className="text-[11px] uppercase tracking-[0.2em] text-on-surface-variant transition-colors hover:text-primary" to="/forgot-password">
-                            Quên mật khẩu?
+                            {t('auth.forgotPassword')}
                           </Link>
                         </div>
                         <div className="relative">
@@ -157,7 +193,7 @@ export default function Login() {
                             type={showPassword ? 'text' : 'password'}
                             value={password}
                             onChange={e => setPassword(e.target.value)}
-                            placeholder="••••••••"
+                            placeholder={t('auth.passwordPlaceholder')}
                             className="w-full rounded-2xl border border-white/10 bg-surface/90 px-4 py-3.5 pr-12 text-sm text-on-surface outline-none transition focus:border-primary focus:bg-surface-container"
                           />
                           <button
@@ -176,7 +212,7 @@ export default function Login() {
                         type="submit"
                         className="w-full rounded-2xl bg-gradient-to-r from-primary to-secondary px-4 py-3.5 font-label-md text-xs uppercase tracking-[0.3em] text-on-primary shadow-lg shadow-primary/20 transition hover:opacity-90"
                       >
-                        Đăng nhập hệ thống
+                        {t('auth.loginBtn')}
                       </button>
 
                       <div className="relative flex items-center justify-center py-2">
@@ -184,15 +220,15 @@ export default function Login() {
                           <div className="w-full border-t border-white/10"></div>
                         </div>
                         <span className="relative bg-surface-container/70 px-3 font-label-md text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">
-                          hoặc
+                          {t('auth.orSeparator')}
                         </span>
                       </div>
 
                       <div className="text-center">
                         <p className="font-body-md text-sm text-on-surface-variant">
-                          Chưa có tài khoản?
+                          {t('auth.noAccount')}
                           <Link className="ml-1 font-semibold text-primary hover:underline" to="/register">
-                            Đăng ký ngay
+                            {t('auth.registerNow')}
                           </Link>
                         </p>
                       </div>

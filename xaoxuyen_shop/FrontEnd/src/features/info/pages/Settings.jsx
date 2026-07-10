@@ -7,16 +7,10 @@ import { securityApi } from '../api/securityApi';
 import {
   getNotificationSettings,
   updateNotificationSetting,
-  updateAllNotificationSettings,
+  getPrivacySettings,
+  updatePrivacySetting,
 } from '../api/notificationsApi';
-
-// ─── Tab definitions (no danger/delete tab) ────────────────────────────────────
-const TABS = [
-  { id: 'security', label: 'Bảo Mật', icon: 'lock' },
-  { id: 'notifications', label: 'Thông Báo', icon: 'notifications' },
-  { id: 'appearance', label: 'Giao Diện', icon: 'palette' },
-  { id: 'privacy', label: 'Quyền Riêng Tư', icon: 'shield_person' },
-];
+import { translations } from '../../../utils/translations';
 
 // ─── Shared micro-components ────────────────────────────────────────────────────
 function SectionTitle({ icon, children }) {
@@ -60,6 +54,8 @@ function SettingRow({ label, description, children }) {
 // ─── Security Tab ─────────────────────────────────────────────────────
 function SecurityTab({ onSaved, onError }) {
   const { user } = useAuth();
+  const { lang } = useAppearance();
+  const t = translations[lang] || translations.vi;
 
   // ── Đổi mật khẩu: 3 bước ────────────────────────────────────
   // step 1 = nhập email + mk cũ  |  step 2 = nhập OTP + mk mới  |  step 3 = xong
@@ -71,14 +67,17 @@ function SecurityTab({ onSaved, onError }) {
   const handleRequestOTP = async (e) => {
     e.preventDefault();
     setPwError('');
-    if (!pwForm.email || !pwForm.currentPwd) { setPwError('Vui lòng nhập đầy đủ Email và mật khẩu hiện tại.'); return; }
+    if (!pwForm.email || !pwForm.currentPwd) {
+      setPwError(lang === 'vi' ? 'Vui lòng nhập đầy đủ Email và mật khẩu hiện tại.' : lang === 'zh' ? '请填写您的邮箱和当前密码。' : 'Please fill in your Email and current password.');
+      return;
+    }
     setPwLoading(true);
     try {
       await securityApi.requestChangePasswordOTP(pwForm.email, pwForm.currentPwd);
       setPwStep(2);
-      onSaved('Mã OTP đã được gửi về Email của bạn!');
+      onSaved(lang === 'vi' ? 'Mã OTP đã được gửi về Email của bạn!' : lang === 'zh' ? 'OTP验证码已发送至您的邮箱！' : 'OTP code has been sent to your email!');
     } catch (err) {
-      setPwError(err.message || 'Gửi OTP thất bại.');
+      setPwError(err.message || (lang === 'vi' ? 'Gửi OTP thất bại.' : lang === 'zh' ? '发送OTP失败。' : 'Failed to send OTP.'));
     } finally {
       setPwLoading(false);
     }
@@ -87,17 +86,26 @@ function SecurityTab({ onSaved, onError }) {
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
     setPwError('');
-    if (!pwForm.otp) { setPwError('Vui lòng nhập mã OTP.'); return; }
-    if (pwForm.newPwd.length < 8) { setPwError('Mật khẩu mới phải có ít nhất 8 ký tự.'); return; }
-    if (pwForm.newPwd !== pwForm.confirmPwd) { setPwError('Mật khẩu xác nhận không khớp.'); return; }
+    if (!pwForm.otp) {
+      setPwError(lang === 'vi' ? 'Vui lòng nhập mã OTP.' : lang === 'zh' ? '请填写OTP验证码。' : 'Please enter the OTP code.');
+      return;
+    }
+    if (pwForm.newPwd.length < 8) {
+      setPwError(lang === 'vi' ? 'Mật khẩu mới phải có ít nhất 8 ký tự.' : lang === 'zh' ? '新密码必须至少为8个字符。' : 'New password must be at least 8 characters.');
+      return;
+    }
+    if (pwForm.newPwd !== pwForm.confirmPwd) {
+      setPwError(t.errPasswordsMismatch);
+      return;
+    }
     setPwLoading(true);
     try {
       await securityApi.verifyChangePasswordOTP(pwForm.email, pwForm.otp, pwForm.newPwd);
       setPwStep(3);
       setPwForm({ email: user?.email || '', currentPwd: '', otp: '', newPwd: '', confirmPwd: '' });
-      onSaved('Đổi mật khẩu thành công! Các phiên đăng nhập khác đã được đăng xuất.');
+      onSaved(t.toastPasswordSuccess);
     } catch (err) {
-      setPwError(err.message || 'Xác thực OTP thất bại.');
+      setPwError(err.message || (lang === 'vi' ? 'Xác thực OTP thất bại.' : lang === 'zh' ? '验证OTP失败。' : 'Failed to verify OTP.'));
     } finally {
       setPwLoading(false);
     }
@@ -177,26 +185,32 @@ function SecurityTab({ onSaved, onError }) {
 
       {/* ─── 1. Đổi Mật Khẩu ─── */}
       <div>
-        <SectionTitle icon="key">Đổi Mật Khẩu</SectionTitle>
+        <SectionTitle icon="key">{t.secTitlePassword}</SectionTitle>
 
         {pwStep === 3 ? (
           <div className="p-5 border border-primary/40 bg-primary/5 max-w-md flex items-center gap-3">
             <span className="material-symbols-outlined text-primary text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
             <div>
-              <p className="font-label-md text-[13px] text-primary font-bold">Đổi mật khẩu thành công!</p>
-              <p className="text-[12px] text-on-surface-variant mt-0.5">Các phiên đăng nhập khác đã bị vô hiệu hóa.</p>
+              <p className="font-label-md text-[13px] text-primary font-bold">
+                {lang === 'vi' ? 'Đổi mật khẩu thành công!' : lang === 'zh' ? '密码修改成功！' : 'Password changed successfully!'}
+              </p>
+              <p className="text-[12px] text-on-surface-variant mt-0.5">
+                {lang === 'vi' ? 'Các phiên đăng nhập khác đã bị vô hiệu hóa.' : lang === 'zh' ? '其他活跃会话已被全部注销。' : 'All other active sessions have been terminated.'}
+              </p>
             </div>
-            <button onClick={() => setPwStep(1)} className="ml-auto text-[12px] text-on-surface-variant underline">Đổi tiếp</button>
+            <button onClick={() => setPwStep(1)} className="ml-auto text-[12px] text-on-surface-variant underline">
+              {lang === 'vi' ? 'Đổi tiếp' : lang === 'zh' ? '继续修改' : 'Change again'}
+            </button>
           </div>
         ) : pwStep === 1 ? (
           /* Bước 1: Nhập mật khẩu cũ + email */
           <form onSubmit={handleRequestOTP} className="space-y-5 max-w-md">
             <div className="p-3 border border-outline/40 bg-surface-container text-[12px] text-on-surface-variant">
               <span className="material-symbols-outlined text-[14px] align-middle mr-1">info</span>
-              Nhập đúng Email và mật khẩu hiện tại. Hệ thống sẽ gửi mã OTP về Email để xác nhận.
+              {lang === 'vi' ? 'Nhập đúng Email và mật khẩu hiện tại. Hệ thống sẽ gửi mã OTP về Email để xác nhận.' : lang === 'zh' ? '请输入正确的电子邮箱和当前密码。系统将发送OTP至您的邮箱进行确认。' : 'Enter the correct Email and current password. An OTP will be sent to confirm.'}
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold uppercase text-on-surface-variant">Email tài khoản</label>
+              <label className="text-[10px] font-bold uppercase text-on-surface-variant">Email</label>
               <input
                 type="email"
                 required
@@ -206,14 +220,14 @@ function SecurityTab({ onSaved, onError }) {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold uppercase text-on-surface-variant">Mật khẩu hiện tại</label>
+              <label className="text-[10px] font-bold uppercase text-on-surface-variant">{t.secOldPassword}</label>
               <input
                 type="password"
                 required
                 value={pwForm.currentPwd}
                 onChange={e => setPwForm({ ...pwForm, currentPwd: e.target.value })}
                 className="bg-transparent border-b border-outline focus:border-primary focus:ring-0 px-0 py-2 text-sm font-body-md"
-                placeholder="Nhập mật khẩu hiện tại"
+                placeholder={t.secOldPassword}
               />
             </div>
             {pwError && <p className="text-[12px] text-error font-label-md">{pwError}</p>}
@@ -223,7 +237,7 @@ function SecurityTab({ onSaved, onError }) {
               className="px-8 py-2.5 bg-primary text-white font-label-md uppercase tracking-wider hover:bg-on-background transition-colors disabled:opacity-60 flex items-center gap-2"
             >
               {pwLoading && <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>}
-              {pwLoading ? 'Đang gửi OTP...' : 'Gửi Mã OTP'}
+              {pwLoading ? (lang === 'vi' ? 'Đang gửi...' : lang === 'zh' ? '发送中...' : 'Sending...') : (lang === 'vi' ? 'Gửi Mã OTP' : lang === 'zh' ? '发送OTP' : 'Send OTP')}
             </button>
           </form>
         ) : (
@@ -231,10 +245,10 @@ function SecurityTab({ onSaved, onError }) {
           <form onSubmit={handleVerifyOTP} className="space-y-5 max-w-md">
             <div className="p-3 border border-primary/30 bg-primary/5 text-[12px] text-primary">
               <span className="material-symbols-outlined text-[14px] align-middle mr-1">mark_email_read</span>
-              Mã OTP đã được gửi tới <strong>{pwForm.email}</strong>. Hiệu lực trong 5 phút.
+              {lang === 'vi' ? 'Mã OTP đã được gửi tới ' : lang === 'zh' ? 'OTP验证码已发送至 ' : 'OTP has been sent to '} <strong>{pwForm.email}</strong>. {lang === 'vi' ? 'Hiệu lực trong 5 phút.' : lang === 'zh' ? '5分钟内有效。' : 'Valid for 5 minutes.'}
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold uppercase text-on-surface-variant">Mã OTP (6 chữ số)</label>
+              <label className="text-[10px] font-bold uppercase text-on-surface-variant">{lang === 'vi' ? 'Mã OTP (6 chữ số)' : lang === 'zh' ? 'OTP验证码 (6位)' : 'OTP Code (6 digits)'}</label>
               <input
                 type="text"
                 required
@@ -246,7 +260,7 @@ function SecurityTab({ onSaved, onError }) {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold uppercase text-on-surface-variant">Mật khẩu mới</label>
+              <label className="text-[10px] font-bold uppercase text-on-surface-variant">{t.secNewPassword}</label>
               <input
                 type="password"
                 required
@@ -254,11 +268,11 @@ function SecurityTab({ onSaved, onError }) {
                 value={pwForm.newPwd}
                 onChange={e => setPwForm({ ...pwForm, newPwd: e.target.value })}
                 className="bg-transparent border-b border-outline focus:border-primary focus:ring-0 px-0 py-2 text-sm font-body-md"
-                placeholder="Tối thiểu 8 ký tự"
+                placeholder={lang === 'vi' ? 'Tối thiểu 8 ký tự' : lang === 'zh' ? '最少8位字符' : 'Min 8 characters'}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold uppercase text-on-surface-variant">Xác nhận mật khẩu mới</label>
+              <label className="text-[10px] font-bold uppercase text-on-surface-variant">{t.secConfirmPassword}</label>
               <input
                 type="password"
                 required
@@ -275,10 +289,10 @@ function SecurityTab({ onSaved, onError }) {
                 className="px-8 py-2.5 bg-primary text-white font-label-md uppercase tracking-wider hover:bg-on-background transition-colors disabled:opacity-60 flex items-center gap-2"
               >
                 {pwLoading && <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>}
-                {pwLoading ? 'Đang xác nhận...' : 'Xác Nhận & Đổi Mật Khẩu'}
+                {pwLoading ? (lang === 'vi' ? 'Đang xác nhận...' : lang === 'zh' ? '验证中...' : 'Verifying...') : (lang === 'vi' ? 'Xác Nhận & Đổi Mật Khẩu' : lang === 'zh' ? '确认并修改' : 'Confirm & Change')}
               </button>
               <button type="button" onClick={() => { setPwStep(1); setPwError(''); }} className="text-[12px] text-on-surface-variant underline">
-                Quay lại
+                {lang === 'vi' ? 'Quay lại' : lang === 'zh' ? '返回' : 'Back'}
               </button>
             </div>
           </form>
@@ -287,10 +301,10 @@ function SecurityTab({ onSaved, onError }) {
 
       {/* ─── 2. Xác Thực Hai Bước (2FA) ─── */}
       <div>
-        <SectionTitle icon="verified_user">Xác Thực Hai Bước (2FA)</SectionTitle>
+        <SectionTitle icon="verified_user">{t.secTitle2FA}</SectionTitle>
         <SettingRow
-          label="Bật xác thực hai bước"
-          description="Khi bật, mỗi lần đăng nhập hệ thống sẽ gửi mã OTP 6 chữ số về Email của bạn để xác nhận."
+          label={lang === 'vi' ? 'Bật xác thực hai bước' : lang === 'zh' ? '启用双重验证' : 'Enable Two-Factor Authentication'}
+          description={t.secDesc2FA}
         >
           {twoFALoading
             ? <span className="material-symbols-outlined text-[20px] animate-spin text-on-surface-variant">progress_activity</span>
@@ -301,10 +315,10 @@ function SecurityTab({ onSaved, onError }) {
           <div className="mt-3 p-4 border border-primary/30 bg-primary/5 text-[13px] text-on-surface-variant space-y-1.5">
             <p className="font-bold text-primary flex items-center gap-2">
               <span className="material-symbols-outlined text-[16px]">shield_check</span>
-              Xác thực 2 bước đang hoạt động
+              {lang === 'vi' ? 'Xác thực 2 bước đang hoạt động' : lang === 'zh' ? '双重验证已启用' : '2FA is active'}
             </p>
-            <p>Mã OTP sẽ được gửi về <strong>{user?.email}</strong> mỗi lần đăng nhập.</p>
-            <p className="text-[11px] italic text-on-surface-variant/70">Lưu ý: Kiểm tra hộp thư Spam nếu không thấy email OTP.</p>
+            <p>{lang === 'vi' ? 'Mã OTP sẽ được gửi về ' : lang === 'zh' ? '验证码将发送至 ' : 'OTP code will be sent to '} <strong>{user?.email}</strong> {lang === 'vi' ? 'mỗi lần đăng nhập.' : lang === 'zh' ? '每次登录。' : 'upon logging in.'}</p>
+            <p className="text-[11px] italic text-on-surface-variant/70">{lang === 'vi' ? 'Lưu ý: Kiểm tra hộp thư Spam nếu không thấy email OTP.' : lang === 'zh' ? '注意：若未收到邮件，请检查垃圾箱。' : 'Note: Check your Spam folder if you do not receive the email.'}</p>
           </div>
         )}
       </div>
@@ -312,22 +326,22 @@ function SecurityTab({ onSaved, onError }) {
       {/* ─── 3. Phiên Đăng Nhập ─── */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <SectionTitle icon="devices">Phiên Đăng Nhập</SectionTitle>
+          <SectionTitle icon="devices">{t.secTitleDevices}</SectionTitle>
           <button
             onClick={fetchSessions}
             className="text-[12px] text-on-surface-variant hover:text-primary underline flex items-center gap-1"
           >
             <span className="material-symbols-outlined text-[14px]">refresh</span>
-            Làm mới
+            {lang === 'vi' ? 'Làm mới' : lang === 'zh' ? '刷新' : 'Refresh'}
           </button>
         </div>
         {sessionsLoading ? (
           <div className="flex items-center gap-2 text-on-surface-variant text-[13px] py-4">
             <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
-            Đang tải phiên đăng nhập...
+            {lang === 'vi' ? 'Đang tải phiên đăng nhập...' : lang === 'zh' ? '加载会话中...' : 'Loading sessions...'}
           </div>
         ) : sessions.length === 0 ? (
-          <p className="text-[13px] text-on-surface-variant italic py-2">Không tìm thấy phiên đăng nhập nào.</p>
+          <p className="text-[13px] text-on-surface-variant italic py-2">{lang === 'vi' ? 'Không tìm thấy phiên đăng nhập nào.' : lang === 'zh' ? '未找到活跃会话。' : 'No active sessions found.'}</p>
         ) : (
           <div className="space-y-3">
             {sessions.map(s => (
@@ -348,13 +362,13 @@ function SecurityTab({ onSaved, onError }) {
                   </div>
                 </div>
                 {s.current
-                  ? <span className="text-[10px] bg-primary text-white px-2 py-0.5 font-bold uppercase tracking-wider">Hiện tại</span>
+                  ? <span className="text-[10px] bg-primary text-white px-2 py-0.5 font-bold uppercase tracking-wider">{lang === 'vi' ? 'Hiện tại' : lang === 'zh' ? '当前' : 'Current'}</span>
                   : (
                     <button
                       onClick={() => handleDeleteSession(s.id)}
                       className="text-[11px] text-error underline font-label-md hover:no-underline transition-all"
                     >
-                      Đăng xuất
+                      {lang === 'vi' ? 'Đăng xuất' : lang === 'zh' ? '注销' : 'Logout'}
                     </button>
                   )
                 }
@@ -366,28 +380,27 @@ function SecurityTab({ onSaved, onError }) {
 
       {/* ─── 4. Tạm Khóa Tài Khoản ─── */}
       <div>
-        <SectionTitle icon="pause_circle">Tạm Khóa Tài Khoản</SectionTitle>
+        <SectionTitle icon="pause_circle">{lang === 'vi' ? 'Tạm Khóa Tài Khoản' : lang === 'zh' ? '停用账户' : 'Deactivate Account'}</SectionTitle>
         {deactivateSent ? (
           <div className="p-5 border border-yellow-500/60 bg-yellow-50/10 max-w-lg flex items-start gap-3">
             <span className="material-symbols-outlined text-yellow-600 text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>send</span>
             <div>
-              <p className="font-label-md text-[13px] text-yellow-700 font-bold">Yêu cầu đã được gửi!</p>
-              <p className="text-[12px] text-on-surface-variant mt-1">Quản trị viên sẽ xem xét và phản hồi trong vòng 24 giờ.</p>
+              <p className="font-label-md text-[13px] text-yellow-700 font-bold">{lang === 'vi' ? 'Yêu cầu đã được gửi!' : lang === 'zh' ? '请求已发送！' : 'Request sent successfully!'}</p>
+              <p className="text-[12px] text-on-surface-variant mt-1">{lang === 'vi' ? 'Quản trị viên sẽ xem xét và phản hồi trong vòng 24 giờ.' : lang === 'zh' ? '管理员将在24小时内审核并处理。' : 'An administrator will review and respond within 24 hours.'}</p>
             </div>
           </div>
         ) : (
           <div className="p-5 border border-yellow-600/40 bg-yellow-50/10 max-w-lg space-y-4">
             <p className="font-body-md text-[13px] text-on-surface-variant">
-              Yêu cầu này sẽ được gửi đến Quản trị viên để xét duyệt. Tài khoản chỉ bị khóa sau khi Admin phê duyệt.
-              Nếu muốn <strong>xóa vĩnh viễn</strong>, vui lòng liên hệ bộ phận hỗ trợ.
+              {lang === 'vi' ? 'Yêu cầu này sẽ được gửi đến Quản trị viên để xét duyệt. Tài khoản chỉ bị khóa sau khi Admin phê duyệt. Nếu muốn xóa vĩnh viễn, vui lòng liên hệ bộ phận hỗ trợ.' : lang === 'zh' ? '此请求将发送给管理员进行审批。只有在管理员批准后，您的账户才会被停用。如果需要永久注销，请联系支持团队。' : 'This request will be sent to the Admin for review. The account will be deactivated only after approval. If you want to permanently delete your account, please contact support.'}
             </p>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold uppercase text-on-surface-variant">Lý do yêu cầu <span className="text-error">*</span></label>
+              <label className="text-[10px] font-bold uppercase text-on-surface-variant">{lang === 'vi' ? 'Lý do yêu cầu' : lang === 'zh' ? '申请原因' : 'Reason for request'} <span className="text-error">*</span></label>
               <textarea
                 rows={3}
                 value={deactivateReason}
                 onChange={e => setDeactivateReason(e.target.value)}
-                placeholder="Nhập lý do bạn muốn tạm khóa tài khoản..."
+                placeholder={lang === 'vi' ? 'Nhập lý do bạn muốn tạm khóa tài khoản...' : lang === 'zh' ? '请输入你想停用账户的原因...' : 'Enter the reason why you want to deactivate your account...'}
                 className="bg-transparent border border-outline/40 focus:border-yellow-600 focus:ring-0 p-2 text-sm font-body-md resize-none"
               />
             </div>
@@ -397,7 +410,7 @@ function SecurityTab({ onSaved, onError }) {
               className="px-6 py-2 border border-yellow-600 text-yellow-700 font-label-md uppercase text-[12px] tracking-wider hover:bg-yellow-600 hover:text-white transition-all disabled:opacity-60 flex items-center gap-2"
             >
               {deactivateLoading && <span className="material-symbols-outlined text-[14px] animate-spin">progress_activity</span>}
-              {deactivateLoading ? 'Đang gửi...' : 'Gửi Yêu Cầu Tạm Khóa'}
+              {deactivateLoading ? (lang === 'vi' ? 'Đang gửi...' : lang === 'zh' ? '发送中...' : 'Sending...') : (lang === 'vi' ? 'Gửi Yêu Cầu Tạm Khóa' : lang === 'zh' ? '发送停用申请' : 'Send Deactivation Request')}
             </button>
           </div>
         )}
@@ -407,7 +420,10 @@ function SecurityTab({ onSaved, onError }) {
 }
 
 // ─── Notifications Tab ──────────────────────────────────────────────────────────
-function NotificationsTab({ onSaved }) {
+function NotificationsTab({ onSaved, onError }) {
+  const { lang } = useAppearance();
+  const t = translations[lang] || translations.vi;
+
   const [settings, setSettings] = useState({
     orderUpdates: true,
     promotions: false,
@@ -416,24 +432,88 @@ function NotificationsTab({ onSaved }) {
     emailDigest: false,
     smsNotif: false,
   });
+  const [loading, setLoading] = useState(true);
 
-  const toggle = (key) => {
-    setSettings(s => ({ ...s, [key]: !s[key] }));
-    onSaved('Đã lưu tuỳ chọn thông báo.');
+  useEffect(() => {
+    let active = true;
+    getNotificationSettings()
+      .then(fetchedSettings => {
+        if (active) {
+          setSettings(fetchedSettings);
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        console.error('Lỗi khi tải cài đặt thông báo:', err);
+        if (active) {
+          onError && onError(lang === 'vi' ? 'Không thể tải cài đặt thông báo.' : lang === 'zh' ? '无法加载通知设置。' : 'Unable to load notification settings.');
+          setLoading(false);
+        }
+      });
+    return () => { active = false; };
+  }, [onError, lang]);
+
+  const toggle = async (key) => {
+    const newValue = !settings[key];
+    // Optimistic UI update
+    setSettings(s => ({ ...s, [key]: newValue }));
+    
+    try {
+      await updateNotificationSetting(key, newValue);
+      onSaved(t.toastSaveSuccess);
+    } catch (err) {
+      console.error('Lỗi khi lưu cài đặt thông báo:', err);
+      // Revert state
+      setSettings(s => ({ ...s, [key]: !newValue }));
+      onError && onError(lang === 'vi' ? 'Không thể lưu cài đặt thông báo.' : lang === 'zh' ? '无法保存通知设置。' : 'Unable to save notification settings.');
+    }
   };
 
   const rows = [
-    { key: 'orderUpdates', label: 'Cập nhật đơn hàng', desc: 'Thông báo khi trạng thái đơn thay đổi (xác nhận, vận chuyển, hoàn tất).' },
-    { key: 'promotions', label: 'Khuyến mãi & ưu đãi', desc: 'Nhận thông báo về chương trình giảm giá và voucher độc quyền.' },
-    { key: 'newProducts', label: 'Sản phẩm mới', desc: 'Thông báo khi có trang phục mới được thêm vào bộ sưu tập.' },
-    { key: 'systemAlerts', label: 'Cảnh báo hệ thống', desc: 'Thông báo bảo mật quan trọng, đăng nhập lạ, thay đổi mật khẩu.' },
-    { key: 'emailDigest', label: 'Bản tin email hàng tuần', desc: 'Tóm tắt hoạt động và tin tức từ Hồn Việt Phục Trang mỗi tuần.' },
-    { key: 'smsNotif', label: 'Thông báo SMS', desc: 'Nhận SMS khi đơn hàng được giao hoặc có sự kiện quan trọng.' },
+    { 
+      key: 'orderUpdates', 
+      label: lang === 'vi' ? 'Cập nhật đơn hàng' : lang === 'zh' ? '订单状态更新' : 'Order updates', 
+      desc: lang === 'vi' ? 'Thông báo khi trạng thái đơn thay đổi (xác nhận, vận chuyển, hoàn tất).' : lang === 'zh' ? '订单状态变更时接收通知（确认，已发货，已完成）。' : 'Get notified when order status changes (confirmed, shipping, completed).' 
+    },
+    { 
+      key: 'promotions', 
+      label: lang === 'vi' ? 'Khuyến mãi & ưu đãi' : lang === 'zh' ? '促销与特惠' : 'Promotions & Offers', 
+      desc: lang === 'vi' ? 'Nhận thông báo về chương trình giảm giá và voucher độc quyền.' : lang === 'zh' ? '获取关于折扣活动和专属优惠券的通知。' : 'Get notified about discounts and exclusive vouchers.' 
+    },
+    { 
+      key: 'newProducts', 
+      label: lang === 'vi' ? 'Sản phẩm mới' : lang === 'zh' ? '新品上市' : 'New Products', 
+      desc: lang === 'vi' ? 'Thông báo khi có trang phục mới được thêm vào bộ sưu tập.' : lang === 'zh' ? '当有新的传统服饰上新时接收通知。' : 'Get notified when new costumes are added to the collection.' 
+    },
+    { 
+      key: 'systemAlerts', 
+      label: lang === 'vi' ? 'Cảnh báo hệ thống' : lang === 'zh' ? '系统安全警告' : 'System Alerts', 
+      desc: lang === 'vi' ? 'Thông báo bảo mật quan trọng, đăng nhập lạ, thay đổi mật khẩu.' : lang === 'zh' ? '重要的安全通知，异常登录提醒，密码重置提示。' : 'Important security notifications, foreign login alerts, password changes.' 
+    },
+    { 
+      key: 'emailDigest', 
+      label: lang === 'vi' ? 'Bản tin email hàng tuần' : lang === 'zh' ? '每周邮件摘要' : 'Weekly Email Digest', 
+      desc: lang === 'vi' ? 'Tóm tắt hoạt động và tin tức từ Hồn Việt Phục Trang mỗi tuần.' : lang === 'zh' ? '每周接收关于古风服饰动态和新闻的邮件摘要。' : 'Get a weekly summary of activities and news from Hon Viet Phu Trang.' 
+    },
+    { 
+      key: 'smsNotif', 
+      label: lang === 'vi' ? 'Thông báo SMS' : lang === 'zh' ? '短信通知' : 'SMS Notifications', 
+      desc: lang === 'vi' ? 'Nhận SMS khi đơn hàng được giao hoặc có sự kiện quan trọng.' : lang === 'zh' ? '订单开始派送或有重大事件时发送短信通知。' : 'Receive SMS when order is out for delivery or during important events.' 
+    },
   ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-on-surface-variant text-[13px] py-8">
+        <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+        {lang === 'vi' ? 'Đang tải cài đặt thông báo...' : lang === 'zh' ? '加载通知设置中...' : 'Loading notification settings...'}
+      </div>
+    );
+  }
 
   return (
     <div>
-      <SectionTitle icon="notifications">Tuỳ Chọn Thông Báo</SectionTitle>
+      <SectionTitle icon="notifications">{t.tabNotifications}</SectionTitle>
       <div className="divide-y divide-outline/20">
         {rows.map(r => (
           <SettingRow key={r.key} label={r.label} description={r.desc}>
@@ -520,30 +600,89 @@ function AppearanceTab({ onSaved }) {
 }
 
 // ─── Privacy Tab ────────────────────────────────────────────────────────────────
-function PrivacyTab({ onSaved }) {
+function PrivacyTab({ onSaved, onError }) {
+  const { lang } = useAppearance();
+  const t = translations[lang] || translations.vi;
+
   const [priv, setPriv] = useState({
     profilePublic: true,
     activityLog: true,
     dataCollection: false,
     thirdParty: false,
   });
+  const [loading, setLoading] = useState(true);
 
-  const toggle = (key) => {
-    setPriv(p => ({ ...p, [key]: !p[key] }));
-    onSaved('Đã lưu tuỳ chọn quyền riêng tư.');
+  useEffect(() => {
+    let active = true;
+    getPrivacySettings()
+      .then(fetchedSettings => {
+        if (active) {
+          setPriv(fetchedSettings);
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        console.error('Lỗi khi tải cài đặt quyền riêng tư:', err);
+        if (active) {
+          onError && onError(lang === 'vi' ? 'Không thể tải cài đặt quyền riêng tư.' : lang === 'zh' ? '无法加载隐私设置。' : 'Unable to load privacy settings.');
+          setLoading(false);
+        }
+      });
+    return () => { active = false; };
+  }, [onError, lang]);
+
+  const toggle = async (key) => {
+    const newValue = !priv[key];
+    // Optimistic UI update
+    setPriv(p => ({ ...p, [key]: newValue }));
+    
+    try {
+      await updatePrivacySetting(key, newValue);
+      onSaved(t.toastSaveSuccess);
+    } catch (err) {
+      console.error('Lỗi khi lưu cài đặt quyền riêng tư:', err);
+      // Revert state
+      setPriv(p => ({ ...p, [key]: !newValue }));
+      onError && onError(lang === 'vi' ? 'Không thể lưu cài đặt quyền riêng tư.' : lang === 'zh' ? '无法保存隐私设置。' : 'Unable to save privacy settings.');
+    }
   };
 
   const rows = [
-    { key: 'profilePublic', label: 'Hồ sơ công khai', desc: 'Cho phép người khác xem thông tin cơ bản của hồ sơ.' },
-    { key: 'activityLog', label: 'Ghi nhật ký hoạt động', desc: 'Lưu lịch sử duyệt sản phẩm và tương tác trên hệ thống.' },
-    { key: 'dataCollection', label: 'Thu thập dữ liệu hành vi', desc: 'Cho phép thu thập dữ liệu để cải thiện trải nghiệm cá nhân hoá.' },
-    { key: 'thirdParty', label: 'Chia sẻ với bên thứ ba', desc: 'Chia sẻ dữ liệu ẩn danh với đối tác phân tích dịch vụ.' },
+    { 
+      key: 'profilePublic', 
+      label: lang === 'vi' ? 'Hồ sơ công khai' : lang === 'zh' ? '公开个人资料' : 'Public Profile', 
+      desc: lang === 'vi' ? 'Cho phép người khác xem thông tin cơ bản của hồ sơ.' : lang === 'zh' ? '允许其他用户查看您的基本公开资料信息。' : 'Allow others to view basic details of your profile.' 
+    },
+    { 
+      key: 'activityLog', 
+      label: lang === 'vi' ? 'Ghi nhật ký hoạt động' : lang === 'zh' ? '记录活动日志' : 'Activity history log', 
+      desc: lang === 'vi' ? 'Lưu lịch sử duyệt sản phẩm và tương tác trên hệ thống.' : lang === 'zh' ? '记录商品浏览历史及系统交互，以优化推荐。' : 'Save product browsing history and system interactions.' 
+    },
+    { 
+      key: 'dataCollection', 
+      label: lang === 'vi' ? 'Thu thập dữ liệu hành vi' : lang === 'zh' ? '行为数据收集' : 'Behavioral data collection', 
+      desc: lang === 'vi' ? 'Cho phép thu thập dữ liệu để cải thiện trải nghiệm cá nhân hoá.' : lang === 'zh' ? '允许收集匿名数据以改善个性化推荐体验。' : 'Allow data collection to improve personalized suggestions.' 
+    },
+    { 
+      key: 'thirdParty', 
+      label: lang === 'vi' ? 'Chia sẻ với bên thứ ba' : lang === 'zh' ? '与第三方共享' : 'Share with third parties', 
+      desc: lang === 'vi' ? 'Chia sẻ dữ liệu ẩn danh với đối tác phân tích dịch vụ.' : lang === 'zh' ? '与分析服务合作伙伴共享匿名加密数据。' : 'Share anonymous data with analysis service partners.' 
+    },
   ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-on-surface-variant text-[13px] py-8">
+        <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+        {lang === 'vi' ? 'Đang tải cài đặt quyền riêng tư...' : lang === 'zh' ? '加载隐私设置中...' : 'Loading privacy settings...'}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
       <div>
-        <SectionTitle icon="shield_person">Quyền Riêng Tư & Dữ Liệu</SectionTitle>
+        <SectionTitle icon="shield_person">{t.privTitle}</SectionTitle>
         <div className="divide-y divide-outline/20">
           {rows.map(r => (
             <SettingRow key={r.key} label={r.label} description={r.desc}>
@@ -554,25 +693,29 @@ function PrivacyTab({ onSaved }) {
       </div>
 
       <div className="p-5 border border-outline bg-surface-container-low">
-        <p className="font-label-md text-[14px] text-on-surface mb-1">Tải xuống dữ liệu của bạn</p>
+        <p className="font-label-md text-[14px] text-on-surface mb-1">
+          {lang === 'vi' ? 'Tải xuống dữ liệu của bạn' : lang === 'zh' ? '下载您的数据' : 'Download your data'}
+        </p>
         <p className="font-body-md text-[12px] text-on-surface-variant mb-4">
-          Yêu cầu bản sao toàn bộ thông tin tài khoản, đơn hàng và hoạt động theo quy định GDPR.
+          {lang === 'vi' ? 'Yêu cầu bản sao toàn bộ thông tin tài khoản, đơn hàng và hoạt động theo quy định GDPR.' : lang === 'zh' ? '根据 GDPR 规定，申请一份您的账户信息、订单和活动记录副本。' : 'Request a full copy of your account information, orders, and activity records in compliance with GDPR.'}
         </p>
         <button
-          onClick={() => onSaved('Đã gửi yêu cầu. Bạn sẽ nhận email trong vòng 24h.')}
+          onClick={() => onSaved(lang === 'vi' ? 'Đã gửi yêu cầu. Bạn sẽ nhận email trong vòng 24h.' : lang === 'zh' ? '申请已提交。您将在24小时内收到邮件。' : 'Request submitted. You will receive an email within 24 hours.')}
           className="px-6 py-2 border border-primary text-primary font-label-md uppercase tracking-wider hover:bg-primary hover:text-white transition-all text-[12px] flex items-center gap-2"
         >
           <span className="material-symbols-outlined text-[16px]">download</span>
-          Yêu Cầu Xuất Dữ Liệu
+          {lang === 'vi' ? 'Yêu Cầu Xuất Dữ Liệu' : lang === 'zh' ? '申请数据导出' : 'Request Data Export'}
         </button>
       </div>
     </div>
   );
 }
 
-// ─── Main Settings Page ────────────────────────────────────────────────────
 export default function Settings() {
   const { user } = useAuth();
+  const { lang } = useAppearance();
+  const t = translations[lang] || translations.vi;
+
   const location = useLocation();
   const navigate = useNavigate();
   const [toast, setToast] = useState(null);
@@ -594,10 +737,17 @@ export default function Settings() {
 
   const TAB_PANELS = {
     security:      <SecurityTab      onSaved={showToast} onError={showError} />,
-    notifications: <NotificationsTab onSaved={showToast} />,
-    appearance:    <AppearanceTab    onSaved={showToast} />,
-    privacy:       <PrivacyTab       onSaved={showToast} />,
+    notifications: <NotificationsTab onSaved={showToast} onError={showError} />,
+    appearance:    <AppearanceTab    onSaved={showToast} onError={showError} />,
+    privacy:       <PrivacyTab       onSaved={showToast} onError={showError} />,
   };
+
+  const tabs = [
+    { id: 'security', label: t.tabSecurity, icon: 'lock' },
+    { id: 'notifications', label: t.tabNotifications, icon: 'notifications' },
+    { id: 'appearance', label: t.tabAppearance, icon: 'palette' },
+    { id: 'privacy', label: t.tabPrivacy, icon: 'shield_person' },
+  ];
 
   return (
     <div className="min-h-screen bg-background text-on-surface font-body-md">
@@ -610,15 +760,15 @@ export default function Settings() {
           {/* Nội dung chính col-span-9 */}
           <div className="lg:col-span-9">
             <header className="mb-8">
-              <h1 className="font-headline-lg text-headline-lg text-primary mb-2">Cài Đặt Tài Khoản</h1>
+              <h1 className="font-headline-lg text-headline-lg text-primary mb-2">{t.settingsTitle}</h1>
               <p className="font-body-lg text-body-lg text-on-surface-variant">
-                Quản lý bảo mật, thông báo và quyền riêng tư — <strong>{user?.email}</strong>
+                {t.settingsSubtitle} — <strong>{user?.email}</strong>
               </p>
             </header>
 
             {/* Tab bar — đúng class PurchaseHistory */}
             <div className="flex border-b border-outline mb-8 overflow-x-auto scrollbar-none gap-2">
-              {TABS.map(tab => (
+              {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => switchTab(tab.id)}

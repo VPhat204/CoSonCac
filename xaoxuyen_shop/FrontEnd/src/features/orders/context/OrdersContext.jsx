@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { ordersService } from '../services/orders.service';
 
 const OrdersContext = createContext();
@@ -7,7 +7,7 @@ export function OrdersProvider({ children }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
       const history = await ordersService.getOrderHistory();
@@ -17,9 +17,9 @@ export function OrdersProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const cancelOrder = async (orderId, reason) => {
+  const cancelOrder = useCallback(async (orderId, reason) => {
     const response = await ordersService.cancelOrder(orderId, reason);
     
     // Update local state
@@ -35,11 +35,11 @@ export function OrdersProvider({ children }) {
     }));
 
     return response;
-  };
+  }, []);
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
 
   return (
     <OrdersContext.Provider value={{

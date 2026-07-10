@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
+import { useAppearance } from '../features/info/hooks/useAppearance';
+import { translations } from '../utils/translations';
 
 export default function Navbar() {
+  const { lang } = useAppearance();
+  const t = translations[lang] || translations.vi;
+
   const location = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
@@ -148,10 +153,10 @@ export default function Navbar() {
         <div className="flex items-center gap-12">
           <Link className="font-headline-lg text-headline-lg text-primary tracking-tighter" to="/">Cổ Phong Các</Link>
           <div className="hidden md:flex items-center gap-8">
-            <Link className={getLinkClass('/')} to="/">Trang Chủ</Link>
-            <Link className={getLinkClass('/costumes')} to="/costumes">Cửa Hàng</Link>
-            <Link className={getLinkClass('/tailoring')} to="/tailoring">May Đo</Link>
-            <Link className={getLinkClass('/about')} to="/about">Câu Chuyện</Link>
+            <Link className={getLinkClass('/')} to="/">{t.navHome}</Link>
+            <Link className={getLinkClass('/costumes')} to="/costumes">{t.navStore}</Link>
+            <Link className={getLinkClass('/tailoring')} to="/tailoring">{t.navTailoring}</Link>
+            <Link className={getLinkClass('/about')} to="/about">{t.navStory}</Link>
           </div>
         </div>
         <div className="flex items-center gap-6">
@@ -162,7 +167,7 @@ export default function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => searchQuery.trim() && setShowSearchDropdown(true)}
               className="bg-transparent border-none focus:ring-0 text-label-md placeholder:text-on-surface-variant/50 w-48 outline-none" 
-              placeholder="Tìm kiếm bảo vật..." 
+              placeholder={t.navSearchPlaceholder} 
               type="text" 
             />
 
@@ -170,9 +175,9 @@ export default function Navbar() {
             {showSearchDropdown && (searchQuery.trim() !== '') && (
               <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-outline shadow-2xl z-50 max-h-96 overflow-y-auto divide-y divide-outline/30 w-72 md:w-80 rounded-sm">
                 {searching ? (
-                  <p className="text-xs text-on-surface-variant italic p-4 text-center">Đang tìm kiếm bảo vật...</p>
+                  <p className="text-xs text-on-surface-variant italic p-4 text-center">{t.navSearching}</p>
                 ) : searchResults.length === 0 ? (
-                  <p className="text-xs text-on-surface-variant italic p-4 text-center">Không tìm thấy bảo vật phù hợp</p>
+                  <p className="text-xs text-on-surface-variant italic p-4 text-center">{t.navNoResults}</p>
                 ) : (
                   <>
                     <div className="max-h-64 overflow-y-auto divide-y divide-outline/10">
@@ -210,7 +215,7 @@ export default function Navbar() {
                         }}
                         className="w-full text-center py-2.5 text-xs font-bold text-primary hover:text-secondary transition-colors bg-surface-container-low font-label-md border-t border-outline/20"
                       >
-                        Xem danh sách ({searchResults.length} sản phẩm)
+                        {t.navViewList} ({searchResults.length} {lang === 'vi' ? 'sản phẩm' : lang === 'zh' ? '个商品' : 'items'})
                       </button>
                     )}
                   </>
@@ -224,7 +229,7 @@ export default function Navbar() {
               <button 
                 onClick={toggleNotifications}
                 className="text-primary hover:text-secondary transition-colors flex items-center relative" 
-                title="Thông báo"
+                title={t.tooltipNotifications}
               >
                 <span className="material-symbols-outlined">notifications</span>
                 {unreadCount > 0 && (
@@ -238,7 +243,7 @@ export default function Navbar() {
               {showNotifications && (
                 <div className="absolute right-0 mt-3 w-80 bg-surface border border-outline p-4 z-50 shadow-xl rounded-sm">
                   <div className="flex justify-between items-center border-b border-outline-variant pb-2 mb-3">
-                    <span className="font-label-md text-xs font-bold text-primary uppercase tracking-wider">Thông báo mới</span>
+                    <span className="font-label-md text-xs font-bold text-primary uppercase tracking-wider">{t.navNewNotifications}</span>
                     <button 
                       onClick={() => {
                         setShowNotifications(false);
@@ -246,12 +251,12 @@ export default function Navbar() {
                       }} 
                       className="text-xs text-on-surface-variant hover:text-primary font-bold"
                     >
-                      Đóng
+                      {t.navClose}
                     </button>
                   </div>
                   <div className="space-y-3 max-h-80 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className="text-xs text-on-surface-variant italic text-center py-4">Không có thông báo mới</p>
+                      <p className="text-xs text-on-surface-variant italic text-center py-4">{t.navNoNotifications}</p>
                     ) : (
                       <>
                         {notifications.slice(0, visibleCount).map(item => (
@@ -267,7 +272,7 @@ export default function Navbar() {
                             onClick={() => setVisibleCount(prev => prev + 10)}
                             className="w-full text-center py-2 text-xs font-bold text-primary hover:text-secondary transition-colors border-t border-outline/20 mt-2"
                           >
-                            Hiển thị thêm (+10)
+                            {t.navShowMore} (+10)
                           </button>
                         )}
                       </>
@@ -277,7 +282,7 @@ export default function Navbar() {
               )}
             </div>
 
-            <Link className="text-primary hover:text-secondary transition-colors flex items-center relative" to="/cart" title="Giỏ hàng">
+            <Link className="text-primary hover:text-secondary transition-colors flex items-center relative" to="/cart" title={t.tooltipCart}>
               <span className="material-symbols-outlined">shopping_bag</span>
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-secondary text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-surface">
@@ -286,12 +291,12 @@ export default function Navbar() {
               )}
             </Link>
             {isAuthenticated ? (
-              <Link className="flex items-center text-primary hover:text-secondary transition-colors" to="/profile" title="Tài khoản">
+              <Link className="flex items-center text-primary hover:text-secondary transition-colors" to="/profile" title={t.tooltipAccount}>
                 <span className="material-symbols-outlined">person</span>
               </Link>
             ) : (
               <Link className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20" to="/login">
-                Đăng nhập
+                {t.navLogin}
               </Link>
             )}
           </div>

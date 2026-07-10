@@ -1,50 +1,67 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { adminService } from '../services/admin.service';
+import { exportDashboardToExcel } from '../utils/exportDashboardExcel';
 
 export default function AdminDashboard() {
+  const [period, setPeriod] = useState('week');
+  const [offset, setOffset] = useState(0);
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    totalRevenue: 0,
+    totalProducts: 0,
+    totalArtists: 0,
+    totalCategories: 0,
+    chartData: [],
+    distribution: [],
+    stockWarnings: [],
+    dateRangeText: ''
+  });
 
   useEffect(() => {
-    async function fetchOrders() {
+    async function fetchDashboardData() {
       try {
-        const list = await adminService.getAdminOrders();
-        const normalized = list.map(order => ({
+        const statsData = await adminService.getDashboardStats(period, offset);
+
+        const normalizedOrders = (statsData.orders || []).map(order => ({
           ...order,
           total: parseFloat(order.total_amount),
           status: order.order_status,
-          name: order.user_name || order.receiver_name || 'Khách vãng lai'
+          name: order.user_name || order.receiver_name || 'Khách vãng lai',
+          category: order.items?.[0]?.category || 'Tuồng'
         }));
-        setOrders(normalized);
+        setOrders(normalizedOrders);
+        setStats(statsData);
       } catch (err) {
-        console.error('Không thể lấy danh sách đơn hàng cho dashboard:', err.message);
+        console.error('Không thể lấy dữ liệu thống kê dashboard:', err.message);
       } finally {
         setLoading(false);
       }
     }
-    fetchOrders();
-  }, []);
+    fetchDashboardData();
+  }, [period, offset]);
 
-  const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
+  const handlePeriodChange = (newPeriod) => {
+    setPeriod(newPeriod);
+    setOffset(0);
+  };
 
-  // Mock data for chart
-  const chartData = [
-    { day: 'Thứ 2', value: 32 },
-    { day: 'Thứ 3', value: 24 },
-    { day: 'Thứ 4', value: 36 },
-    { day: 'Thứ 5', value: 18 },
-    { day: 'Thứ 6', value: 42 },
-    { day: 'Thứ 7', value: 28 },
-  ];
-  const maxValue = Math.max(...chartData.map(d => d.value));
+  const handlePrev = () => {
+    setOffset(prev => prev - 1);
+  };
 
-  // Mock distribution data
-  const distribution = [
-    { label: 'TUỒNG', percentage: 45 },
-    { label: 'CHÈO', percentage: 30 },
-    { label: 'CẢI LƯƠNG', percentage: 25 },
-  ];
+  const handleNext = () => {
+    setOffset(prev => prev + 1);
+  };
+
+  const formatChartValue = (val) => {
+    if (val >= 1000000) return `${(val / 1000000).toFixed(1)}M`;
+    if (val >= 1000) return `${(val / 1000).toFixed(0)}K`;
+    return val.toString();
+  };
+
+  const maxValue = Math.max(...(stats.chartData || []).map(d => d.value), 1);
 
   return (
     <div className="min-h-screen bg-background text-on-surface font-body-md pattern-overlay">
@@ -56,7 +73,8 @@ export default function AdminDashboard() {
             <p className="font-body-lg text-body-lg text-on-surface-variant mt-2">Dưới đây là tóm tắt hoạt động của Hồn Việt Phục Trang hôm nay.</p>
           </div>
           <button 
-            className="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 flex items-center space-x-2 transition-transform active:scale-95 duration-150"
+            onClick={() => exportDashboardToExcel(stats, orders)}
+            className="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 flex items-center space-x-2 transition-transform active:scale-95 duration-150 cursor-pointer hover:bg-primary/90"
           >
             <span className="material-symbols-outlined">download</span>
             <span>XUẤT BÁO CÁO</span>
@@ -67,20 +85,59 @@ export default function AdminDashboard() {
         <section className="grid grid-cols-12 gap-gutter">
           {/* Revenue Chart */}
           <div className="col-span-12 lg:col-span-8 bg-surface border border-on-background p-8 relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
-              <div>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+              <div className="space-y-3">
                 <h3 className="font-headline-md text-headline-md text-primary">Doanh Thu Tổng Thể</h3>
-                <p className="font-body-md text-on-surface-variant">Tăng trưởng 15% so với tháng trước</p>
+                
+                {/* Time range selection controls */}
+                <div className="flex items-center space-x-2 bg-surface-container border border-outline p-1.5 font-label-md text-xs rounded">
+                  <select 
+                    value={period} 
+                    onChange={(e) => handlePeriodChange(e.target.value)}
+                    className="bg-transparent border-0 focus:ring-0 cursor-pointer text-on-surface uppercase tracking-wider pr-8 py-0.5 text-xs font-bold font-label-md"
+                  >
+                    <option value="week" className="bg-surface text-on-surface">Theo Tuần</option>
+                    <option value="month" className="bg-surface text-on-surface">Theo Tháng</option>
+                    <option value="year" className="bg-surface text-on-surface">Theo Năm</option>
+                  </select>
+                  
+                  <div className="h-4 w-px bg-outline mx-1"></div>
+                  
+                  <button 
+                    type="button"
+                    onClick={handlePrev}
+                    className="p-1 hover:bg-surface-container-high active:scale-95 duration-100 flex items-center justify-center text-primary rounded"
+                    title="Kỳ trước"
+                  >
+                    <span className="material-symbols-outlined text-sm font-bold">chevron_left</span>
+                  </button>
+                  
+                  <span className="text-on-surface tracking-wider px-2 font-bold select-none text-xs">
+                    {stats.dateRangeText || 'Đang tải...'}
+                  </span>
+                  
+                  <button 
+                    type="button"
+                    onClick={handleNext}
+                    disabled={offset >= 0}
+                    className={`p-1 flex items-center justify-center text-primary duration-100 rounded ${
+                      offset >= 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-surface-container-high active:scale-95'
+                    }`}
+                    title="Kỳ sau"
+                  >
+                    <span className="material-symbols-outlined text-sm font-bold">chevron_right</span>
+                  </button>
+                </div>
               </div>
               <div className="text-right mt-2 sm:mt-0">
                 <span className="font-display-lg text-headline-lg text-on-surface">
-                  {totalRevenue.toLocaleString('vi-VN')} <span className="text-label-md text-secondary">VNĐ</span>
+                  {stats.totalRevenue.toLocaleString('vi-VN')} <span className="text-label-md text-secondary">VNĐ</span>
                 </span>
               </div>
             </div>
             {/* Chart */}
             <div className="h-64 flex items-end space-x-4 pb-4">
-              {chartData.map((item, index) => (
+              {(stats.chartData || []).map((item, index) => (
                 <div 
                   key={index} 
                   className="flex-1 bg-surface-container-high relative group cursor-pointer hover:bg-primary/20 transition-colors"
@@ -88,13 +145,13 @@ export default function AdminDashboard() {
                 >
                   <div className="absolute inset-x-0 bottom-0 bg-primary h-full opacity-10 group-hover:opacity-30"></div>
                   <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 font-label-md text-primary whitespace-nowrap">
-                    {item.value}M
+                    {formatChartValue(item.value)}
                   </div>
                 </div>
               ))}
             </div>
             <div className="flex justify-between mt-4 font-label-md text-on-surface-variant opacity-60">
-              {chartData.map((item, index) => (
+              {(stats.chartData || []).map((item, index) => (
                 <span key={index}>{item.day}</span>
               ))}
             </div>
@@ -104,7 +161,7 @@ export default function AdminDashboard() {
           <div className="col-span-12 lg:col-span-4 bg-surface border border-on-background p-8 flex flex-col">
             <h3 className="font-headline-md text-headline-md text-primary mb-6">Đơn Hàng Theo Loại Hình</h3>
             <div className="flex-1 space-y-6">
-              {distribution.map((item, index) => (
+              {(stats.distribution || []).map((item, index) => (
                 <div key={index} className="space-y-2">
                   <div className="flex justify-between font-label-md">
                     <span>{item.label}</span>
@@ -215,17 +272,26 @@ export default function AdminDashboard() {
             <div className="bg-surface border border-on-background p-6">
               <h3 className="font-label-md text-label-md uppercase tracking-widest text-primary mb-4">Thông báo hệ thống</h3>
               <div className="space-y-4">
-                <div className="p-3 bg-surface-container-low border-l-4 border-primary">
-                  <p className="font-label-md text-xs text-primary mb-1">CẢNH BÁO KHO</p>
-                  <p className="font-body-md text-sm">Mặt hàng "Mão Tuồng Quan Võ" chỉ còn 2 sản phẩm.</p>
-                </div>
+                {stats.stockWarnings?.length > 0 ? (
+                  stats.stockWarnings.map((item, index) => (
+                    <div key={index} className="p-3 bg-surface-container-low border-l-4 border-primary">
+                      <p className="font-label-md text-xs text-primary mb-1">CẢNH BÁO KHO</p>
+                      <p className="font-body-md text-sm">Mặt hàng "{item.name}" chỉ còn {item.total_stock} sản phẩm.</p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-3 bg-surface-container-low border-l-4 border-secondary">
+                    <p className="font-label-md text-xs text-secondary mb-1">KHO HÀNG</p>
+                    <p className="font-body-md text-sm">Tất cả mặt hàng đều có lượng tồn kho an toàn.</p>
+                  </div>
+                )}
                 <div className="p-3 bg-surface-container-low border-l-4 border-secondary">
-                  <p className="font-label-md text-xs text-secondary mb-1">CẬP NHẬT</p>
-                  <p className="font-body-md text-sm">Hệ thống thanh toán đã được nâng cấp bảo mật.</p>
+                  <p className="font-label-md text-xs text-secondary mb-1">HỆ THỐNG</p>
+                  <p className="font-body-md text-sm">Hệ thống hoạt động ổn định và an toàn.</p>
                 </div>
                 <div className="p-3 bg-surface-container-low border-l-4 border-tertiary">
                   <p className="font-label-md text-xs text-on-surface-variant mb-1">NHẮC NHỞ</p>
-                  <p className="font-body-md text-sm">Kiểm kê định kỳ tháng 10 dự kiến vào ngày 25.</p>
+                  <p className="font-body-md text-sm">Kiểm tra và chuẩn bị các đơn hàng mới hôm nay.</p>
                 </div>
               </div>
             </div>
@@ -263,17 +329,17 @@ export default function AdminDashboard() {
           <div className="bg-surface border border-outline p-8 text-center flex flex-col items-center">
             <span className="material-symbols-outlined text-primary text-4xl mb-4" style={{ fontVariationSettings: "'FILL' 1" }}>palette</span>
             <h4 className="font-label-md text-label-md uppercase tracking-widest text-on-surface-variant">Sản phẩm nghệ thuật</h4>
-            <p className="font-display-lg text-headline-lg mt-2">1,204</p>
+            <p className="font-display-lg text-headline-lg mt-2">{stats.totalProducts.toLocaleString('vi-VN')}</p>
           </div>
           <div className="bg-surface border border-outline p-8 text-center flex flex-col items-center">
             <span className="material-symbols-outlined text-primary text-4xl mb-4" style={{ fontVariationSettings: "'FILL' 1" }}>verified_user</span>
             <h4 className="font-label-md text-label-md uppercase tracking-widest text-on-surface-variant">Nghệ sĩ hợp tác</h4>
-            <p className="font-display-lg text-headline-lg mt-2">86</p>
+            <p className="font-display-lg text-headline-lg mt-2">{stats.totalArtists.toLocaleString('vi-VN')}</p>
           </div>
           <div className="bg-surface border border-outline p-8 text-center flex flex-col items-center">
             <span className="material-symbols-outlined text-primary text-4xl mb-4" style={{ fontVariationSettings: "'FILL' 1" }}>history_edu</span>
             <h4 className="font-label-md text-label-md uppercase tracking-widest text-on-surface-variant">Di sản bảo tồn</h4>
-            <p className="font-display-lg text-headline-lg mt-2">15</p>
+            <p className="font-display-lg text-headline-lg mt-2">{stats.totalCategories.toLocaleString('vi-VN')}</p>
           </div>
         </section>
 
