@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAppearance } from '../features/info/hooks/useAppearance';
 import { translations } from '../utils/translations';
+import Logo from './Logo';
 
 export default function Footer() {
   const { lang } = useAppearance();
@@ -10,14 +11,19 @@ export default function Footer() {
     <footer className="bg-surface-container-highest border-t border-outline">
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 grid grid-cols-1 md:grid-cols-4 gap-gutter">
         <div className="md:col-span-1">
-          <h3 className="font-headline-md text-headline-md text-primary mb-6">Cổ Phong Các</h3>
+          <Logo className="h-10 w-auto mb-6 text-primary" />
           <p className="text-on-surface-variant font-body-md mb-6">
             {t.footDesc}
           </p>
           <div className="flex gap-4">
-            <a className="w-10 h-10 border border-outline flex items-center justify-center hover:bg-secondary-fixed transition-colors" href="https://stitch.withgoogle.com" target="_blank" rel="noopener noreferrer">
+            <button
+              onClick={() => window.open('https://stitch.withgoogle.com', '_blank', 'noopener,noreferrer')}
+              type="button"
+              aria-label="Visit Stitch website"
+              className="w-10 h-10 border border-outline flex items-center justify-center hover:bg-secondary-fixed transition-colors"
+            >
               <span className="material-symbols-outlined text-primary">public</span>
-            </a>
+            </button>
             <button type="button" aria-label="Open chat" className="w-10 h-10 border border-outline flex items-center justify-center hover:bg-secondary-fixed transition-colors">
               <span className="material-symbols-outlined text-primary">chat</span>
             </button>

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api, { getUploadUrl } from '../utils/api';
 import { useAppearance } from '../features/info/hooks/useAppearance';
 import { translations } from '../utils/translations';
+import Logo from './Logo';
 
 export default function Navbar() {
   const { lang, setLang } = useAppearance();
@@ -163,8 +164,8 @@ export default function Navbar() {
             <span className="material-symbols-outlined text-[28px]">menu</span>
           </button>
 
-          <Link className="font-headline-lg text-headline-lg text-primary tracking-tighter" to="/">
-            Cổ Phong Các
+          <Link className="flex items-center" to="/">
+            <Logo className="h-10 md:h-12 w-auto text-primary" />
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
@@ -334,7 +335,7 @@ export default function Navbar() {
           {/* Drawer Panel */}
           <div className="relative flex w-full max-w-xs flex-col bg-surface parchment-texture border-r border-outline/30 p-6 shadow-2xl transition-all duration-300">
             <div className="flex items-center justify-between border-b border-outline/20 pb-4 mb-6">
-              <span className="font-headline-lg text-headline-md text-primary tracking-tighter">Cổ Phong Các</span>
+              <Logo className="h-10 w-auto text-primary" />
               <button
                 onClick={() => setShowMobileMenu(false)}
                 className="text-on-surface-variant hover:text-primary transition-colors p-1"
